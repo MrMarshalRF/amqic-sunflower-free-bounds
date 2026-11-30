@@ -87,5 +87,5 @@
       "relation": "isSupplementTo"
     }
   ],
-  "notes": "Article DOIs are reserved pending publication. This metadata file does not publish or update any Zenodo record. The Apache-2.0 license field describes the software; papers/ is separately licensed under CC BY 4.0 as stated in papers/LICENSE.md."
+  "notes": "The companion articles and frozen Lean source archive are published on Zenodo. The source archive is a separate deposit: 10.5281/zenodo.24683850. Apache-2.0 applies to the Lean sources and supporting code; CC BY 4.0 applies to the articles and TeX sources in papers/."
 }
