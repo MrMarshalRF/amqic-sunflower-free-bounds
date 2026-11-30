@@ -42,7 +42,7 @@ Use a fresh plan filename after source changes. To inspect an existing operation
 python3 scripts/check.py reconcile --plan .lake/check-r1.json
 ```
 
-Generated dependencies, plans and check logs stay under `.lake/`. CI is configured to retrieve the pinned public tools and mathlib cache, then run the same checker on pushes and pull requests. Remote CI has not run; no passing CI result is claimed.
+Generated dependencies, plans and check logs stay under `.lake/`. CI is configured to retrieve the pinned public tools and mathlib cache, then run the same checker on pushes and pull requests. The [GitHub CI run](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/actions/runs/46469061745) for commit `1c4c9a98d2692e7ff1544291e2debfa4aedba33a` passed all 17 checker stages on 30 November 2026: strict build, a fresh transitive axiom audit and all 15 expected forbidden-axiom control rejections. The proof sources and build/check configuration here are unchanged from that tested commit.
 
 ## Recorded evidence and provenance
 

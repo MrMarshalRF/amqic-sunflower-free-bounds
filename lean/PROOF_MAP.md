@@ -2,6 +2,8 @@
 
 This map records theorem scope and proof structure in the retained sources. The [historical audit output](checks/axiom-audit.stdout.txt) records 239 project declarations, including 70 required names, for the original checked snapshot preserved in the separate frozen archive. It is not a fresh verification result for the compact repository configuration. Reproduction commands and provenance are in [README.md](README.md).
 
+A separate [GitHub CI run](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/actions/runs/46469061745) passed for commit `1c4c9a98d2692e7ff1544291e2debfa4aedba33a` on 30 November 2026, including the strict build, fresh transitive axiom audit and all 15 negative controls. The proof sources, required declarations and build/check configuration in this documentation revision are unchanged from that tested commit. The historical declaration counts above remain attributed to the retained original audit output.
+
 All listed declarations are required names in `ProjectAxiomAudit.lean`. The audit also traverses declarations originating in proof modules, including private helpers, and permits only `propext`, `Classical.choice` and `Quot.sound`. The retained output lists the transitive axiom set for each audited declaration.
 
 ## Nonlinear private certificates
