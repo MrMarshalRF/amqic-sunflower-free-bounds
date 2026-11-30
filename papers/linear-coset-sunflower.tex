@@ -1,0 +1,774 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=27.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={A.S. Musienko},pdftitle={Sunflower bounds for full linear coset codes over finite fields}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb F}
+\newcommand{\N}{\mathbb N}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ann}{\operatorname{Ann}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\code}{\mathcal C}
+\newcommand{\tagrow}{\operatorname{tag}}
+\DeclareMathOperator{\rank}{rank}
+\title[Sunflowers in full linear coset codes]{Sunflower bounds for full linear coset codes over finite fields}
+\author{A.S. Musienko}
+\address{Independent researcher, Bishkek city, Kyrgyz Republic}
+\email{science@amqic.ai}
+\thanks{ORCID: \url{https://orcid.org/0009-0000-3652-5093}. Version DOI: \nolinkurl{10.5281/zenodo.24683574}. Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}.}
+\date{November 30, 2026}
+\keywords{Sunflower-free code, finite field, linear code, independent representatives, Lean}
+\subjclass[2020]{Primary 05D05; Secondary 94B05, 94B65, 68V20}
+
+\begin{document}
+\begin{abstract}
+Let $V$ be a $d$-dimensional vector space over a finite field of cardinality
+$q$, and let $K_1,\ldots,K_n$ be subspaces with trivial intersection.
+We consider the entire image $\code=\{(v+K_i)_{i=1}^n:v\in V\}$.
+A sunflower consists of distinct words whose symbols in each coordinate
+are either all equal or pairwise distinct. For $n\geq1$ and $r\geq3$,
+we give a complete proof that the absence of an $r$-sunflower implies
+$d<\ell n$ whenever $r\leq q^\ell$. Thus
+$|\code|\leq q^{\lceil\log_q r\rceil n-1}$ and, uniformly in the field,
+$|\code|<(r^2)^n$. If $q\geq r$, the code has just one word.
+The argument combines independent representatives, integer deficiency,
+one simultaneous separating map, and finite-dimensional duality.
+We also prove the equivalence with the tagged-set formulation, invariance under arbitrary
+ambient affine translation, and product constructions giving lower bounds. This bound was recorded earlier by Plasma AI (claim L268);
+we give an independent derivation and a complete Lean~4 formalization.
+The formalization verifies the stated restricted results; arbitrary
+nonlinear subfamilies and the unrestricted sunflower conjecture are outside
+their scope.
+\end{abstract}
+\maketitle
+
+\section{Introduction and precise scope}
+
+The classical study of equal pairwise intersections includes the work of
+Erd\H{o}s and Rado~\cite{erdos-rado}. An $r$-sunflower is a collection of $r$ distinct sets for which every
+intersection of two different sets is the same set, called the core.
+The core is allowed to be empty. For a family of words, the corresponding
+coordinate condition says that at each coordinate all $r$ symbols are equal
+or all are distinct. Coordinate tags identify these two formulations for
+the families studied here.
+
+This article gives an independent derivation and a machine-checked proof of
+a known bound in the special setting of full finite-field linear images.
+The coordinate alphabets can have different dimensions, and one coordinate
+can encode an entire vector block. The number $n$ always counts these
+blocks, rather than scalar coordinates. The proof does not assume a bound
+on the size of an individual alphabet.
+
+The parameter space is used in full: every $v\in V$ supplies a word.
+This is essential to the proof, which finds a subspace of parameters and
+uses all the words indexed by it. An arbitrary subset of the image need
+not contain those words. Consequently the conclusions below do not give
+the unrestricted sunflower conjecture, also presented as Erd\H{o}s
+Problem~\#20. The affine extension proved here has the same restriction.
+
+\subsection*{Related work}
+The coordinate condition is the word formulation studied by Alon, Shpilka and
+Umans~\cite[Thm.~2.6]{asu}, who relate an alphabet-independent
+exponential base for arbitrary word families to the classical sunflower
+conjecture. For three petals and a common alphabet of size $D\geq3$, Naslund
+and Sawin~\cite[Thm.~2]{naslund-sawin} prove $|C|\leq c_D^n$, where
+$c_D=3(D-1)^{2/3}/2^{2/3}$. The base in Theorem~\ref{thm:uniform} is independent
+of the field and coordinate alphabet dimensions, under the essential
+restriction to full linear images and affine translates. This structural
+restriction prevents a general-family conclusion.
+
+\subsection*{Provenance and comparison}
+The author reports an independent derivation during work on Erd\H{o}s
+Problem~\#20 and became aware of Plasma AI's earlier record after completing
+the proof. The earlier bound and principal method are credited in
+Section~\ref{sec:comparison}; no novelty for either is claimed.
+
+\section{Codes, words, and the main statements}
+
+Fix a finite field $F$ with $q=|F|\geq2$, a finite-dimensional $F$-vector
+space $V$, and subspaces $K_1,\ldots,K_n\leq V$. Write $d=\dim_F V$ and
+$[n]=\{1,\ldots,n\}$. Empty sums of subspaces mean $\{0\}$.
+
+\begin{definition}[Full coset code]\label{def:code}
+The coset row map and its full image are
+\[
+ c_K:V\longrightarrow\prod_{i=1}^n V/K_i,
+ \qquad c_K(v)=(v+K_i)_{i=1}^n,
+ \qquad \code_K=c_K(V).
+\]
+Unless explicitly stated otherwise, we assume
+\begin{equation}\label{eq:kernel}
+ \bigcap_{i=1}^n K_i=\{0\}.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Word sunflower]\label{def:word}
+For arbitrary sets $A_1,\ldots,A_n$, distinct words
+$x^1,\ldots,x^r\in\prod_i A_i$ form an $r$-sunflower if for every $i$
+either $x^1_i=\cdots=x^r_i$ or the symbols
+$x^1_i,\ldots,x^r_i$ are pairwise distinct.
+A code is $r$-sunflower-free if it contains no such collection.
+\end{definition}
+
+\begin{lemma}[Faithful parameters]\label{lem:card}
+Under \eqref{eq:kernel}, the map $c_K$ is injective and
+$|\code_K|=q^d$.
+\end{lemma}
+\begin{proof}
+The equality $c_K(v)=c_K(w)$ is equivalent to $v-w\in K_i$ for every $i$.
+By \eqref{eq:kernel} this implies $v=w$. A $d$-dimensional vector space
+over $F$ has $q^d$ elements, so its injective image has the same size.
+\end{proof}
+
+\begin{theorem}[Dimension and cardinality]\label{thm:main}
+Assume $n\geq1$, $r\geq3$, \eqref{eq:kernel}, and that $\code_K$ is
+$r$-sunflower-free. For every integer $\ell\geq0$ with $r\leq q^\ell$,
+\begin{equation}\label{eq:main}
+ d<\ell n,\qquad d\leq\ell n-1,
+ \qquad |\code_K|\leq q^{\ell n-1}.
+\end{equation}
+In particular, for the least sufficient exponent
+\begin{equation}\label{eq:ell}
+ \ell_0=\min\{t\in\N:r\leq q^t\}
+        =\lceil\log_q r\rceil,
+\end{equation}
+we have $d\leq\ell_0 n-1$ and
+$|\code_K|\leq q^{\ell_0 n-1}$.
+\end{theorem}
+
+Here $\ell$ is a field-power exponent. It has no meaning as a count of
+nonbinary coordinates. Since $r\geq3$, every sufficient exponent is
+positive, and all exponents in \eqref{eq:main} are nonnegative.
+
+\begin{theorem}[Uniform strict bound]\label{thm:uniform}
+With the hypotheses of Theorem~\ref{thm:main},
+\begin{equation}\label{eq:uniform}
+ |\code_K|<(r^2)^n.
+\end{equation}
+If $q\geq r$, then $d=0$ and $|\code_K|=1$.
+\end{theorem}
+
+The proof of Theorem~\ref{thm:main} occupies Sections~\ref{sec:reps}
+and~\ref{sec:dual}. Section~\ref{sec:consequences} proves
+Theorem~\ref{thm:uniform}. The tagged-set and affine formulations follow
+in Sections~\ref{sec:tags} and~\ref{sec:affine}.
+
+\begin{remark}[General linear codes]
+Suppose $\code\leq\prod_i B_i$ is an $F$-linear subspace, where the $B_i$
+are finite-dimensional $F$-spaces. Take $V=\code$ and let $K_i$ be the
+kernel of the $i$th coordinate map restricted to $\code$. Their common
+kernel is zero. The induced map $V/K_i\to B_i$ is injective and preserves
+all equalities and inequalities of symbols. Thus the quotient formulation
+covers full linear codes in such products. This observation does not
+extend the theorem to arbitrary nonlinear masks of a linear code.
+\end{remark}
+
+\section{Independent representatives and simultaneous separation}\label{sec:reps}
+
+We first work over an arbitrary field $F$. No counting or finite-field
+assumption is needed in this section.
+
+\begin{lemma}[Independent representatives]\label{lem:rado}
+Let $E$ be a finite-dimensional $F$-space and let $A_1,\ldots,A_t\leq E$.
+There exist $a_j\in A_j$ such that $a_1,\ldots,a_t$ are linearly
+independent if and only if
+\begin{equation}\label{eq:hall}
+ \dim\left(\sum_{j\in J}A_j\right)\geq |J|
+ \quad\hbox{for every }J\subseteq[t].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Necessity follows because the vectors $a_j$ with $j\in J$ are independent
+and lie in the indicated sum. For sufficiency, induct on $t$; the case
+$t=0$ is immediate. A set of indices $J$ is called tight if equality
+holds in \eqref{eq:hall}.
+
+First suppose that a nonempty proper subset $J\subsetneq[t]$ is tight.
+Set $U=\sum_{j\in J}A_j$. The hypotheses restricted to $J$ permit the
+induction hypothesis, so choose independent $a_j\in A_j$ for $j\in J$.
+Since their number is $|J|=\dim U$, they form a basis of $U$.
+Let $\pi:E\to E/U$ be the quotient map. For any
+$T\subseteq[t]\setminus J$, the dimension formula gives
+\begin{align*}
+ \dim\sum_{i\in T}\pi(A_i)
+ &=\dim\left(U+\sum_{i\in T}A_i\right)-\dim U\\
+ &=\dim\sum_{i\in J\cup T}A_i-|J|
+ \geq |T|.
+\end{align*}
+Apply induction in $E/U$ to the remaining spaces $\pi(A_i)$.
+Choose independent representatives there and lift each one to a vector
+$a_i\in A_i$. To verify independence of all the chosen vectors, project
+a linear relation to $E/U$. Independence in the quotient makes the
+coefficients outside $J$ zero. Independence of the basis inside $U$
+makes the remaining coefficients zero.
+
+It remains to treat the case in which no nonempty proper subset is
+tight. Choose an index $j$. By \eqref{eq:hall} for $\{j\}$, the space
+$A_j$ contains a nonzero vector $a_j$. Put $U=Fa_j$, and again quotient
+by $U$. Every nonempty subset $T\subseteq[t]\setminus\{j\}$ is proper
+in $[t]$, so integrality and the absence of tightness imply
+\[
+ \dim\sum_{i\in T}A_i\geq |T|+1.
+\]
+Quotienting by the line $U$ decreases any subspace dimension by at most
+one. Therefore
+\[
+ \dim\sum_{i\in T}\pi(A_i)\geq |T|,
+\]
+and the same inequality is true for $T=\varnothing$. Induction supplies
+independent quotient representatives for the remaining indices. Lift
+them into their respective $A_i$ and adjoin $a_j$. Projecting a relation
+first makes all coefficients except that of $a_j$ zero; since $a_j\ne0$,
+its coefficient also vanishes. This also covers $t=1$, when there are
+no remaining indices.
+\end{proof}
+
+This is the linear independent-transversal criterion associated with
+Rado's theorem~\cite{rado}. The proof above is included in full because its quotient
+construction is used directly by the formalization.
+
+\begin{lemma}[One separating map]\label{lem:separation}
+Let $A_1,\ldots,A_n\leq E$, let $I\subsetneq[n]$, and set
+$W_I=\sum_{i\in I}A_i$. Suppose that
+\begin{equation}\label{eq:quotienthall}
+ \dim\frac{W_I+\sum_{j\in J}A_j}{W_I}\geq\ell |J|
+ \quad\hbox{for every }J\subseteq[n]\setminus I.
+\end{equation}
+There is one linear map $T:E\to F^\ell$ that vanishes on $W_I$ and
+whose restriction to every $A_j$ with $j\notin I$ is surjective.
+In particular, $T$ itself is surjective.
+\end{lemma}
+\begin{proof}
+Let $\pi:E\to E/W_I$ be the quotient map. For each $j\notin I$, make
+$\ell$ indexed copies of the subspace $\pi(A_j)$; index them by
+$(j,a)$ with $1\leq a\leq\ell$. Consider any subcollection $S$ of these
+copies, and let $J$ be the set of first coordinates occurring in $S$.
+The number of copies in $S$ is at most $\ell |J|$, while their sum is
+exactly $\sum_{j\in J}\pi(A_j)$. Hence \eqref{eq:quotienthall} implies
+\[
+ |S|\leq\ell |J|\leq\dim\sum_{j\in J}\pi(A_j).
+\]
+Lemma~\ref{lem:rado} yields jointly independent vectors
+$b_{j,a}\in\pi(A_j)$, one for every copy.
+
+Let $e_1,\ldots,e_\ell$ be the standard basis of $F^\ell$.
+Independence makes the prescriptions $t(b_{j,a})=e_a$ consistent on
+the span of all $b_{j,a}$. Extend the independent family to a basis of
+$E/W_I$, assign arbitrary values, for instance zero, to the other basis
+vectors, and extend linearly. This gives a map
+$t:E/W_I\to F^\ell$. Define $T=t\circ\pi$.
+It vanishes on $W_I$. For a fixed $j\notin I$, choose lifts
+$b'_{j,a}\in A_j$ of $b_{j,a}$. Their images under $T$ are the standard
+basis vectors, so $T(A_j)=F^\ell$. Because $I$ is proper, at least one
+such $j$ exists, proving surjectivity of $T$. If $\ell=0$, the same
+construction has an empty basis and the zero-dimensional target; the
+conclusions still hold.
+\end{proof}
+
+\begin{definition}[Integer deficiency]\label{def:deficiency}
+For a family $A_1,\ldots,A_n\leq E$ and $I\subseteq[n]$, put
+\begin{equation}\label{eq:deficiency}
+ W_I=\sum_{i\in I}A_i,
+ \qquad \delta(I)=\ell |I|-\dim W_I\in\mathbb Z.
+\end{equation}
+The subtraction is integer subtraction, with both dimensions and
+cardinalities embedded in $\mathbb Z$.
+\end{definition}
+
+\begin{lemma}[A maximum supplies the quotient inequalities]\label{lem:max}
+If $\delta(I)\geq\delta(H)$ for every $H\subseteq[n]$, then
+\eqref{eq:quotienthall} holds.
+\end{lemma}
+\begin{proof}
+For $J\subseteq[n]\setminus I$, disjointness and maximality give
+\[
+ \ell(|I|+|J|)-\dim(W_I+W_J)
+ \leq\ell |I|-\dim W_I.
+\]
+Rearranging in $\mathbb Z$ yields
+\[
+ \dim(W_I+W_J)-\dim W_I\geq\ell |J|.
+\]
+The left side is the dimension of $(W_I+W_J)/W_I$, which proves the
+claim. Truncated subtraction of natural numbers would not justify this
+rearrangement and is not used.
+\end{proof}
+
+\section{Duality and the proof of the upper bound}\label{sec:dual}
+
+Return to the field and code of Definition~\ref{def:code}. Let $E=V^*$.
+For each coordinate put
+\[
+ L_i=\ann(K_i)=\{\varphi\in V^*: \varphi(v)=0\text{ for all }v\in K_i\}.
+\]
+We use the canonical isomorphism $V\simeq V^{**}$ of finite-dimensional
+spaces.
+
+\begin{lemma}[Annihilator span]\label{lem:ann}
+If $\bigcap_i K_i=\{0\}$, then $\sum_i L_i=V^*$ and therefore
+$\dim\sum_i L_i=d$.
+\end{lemma}
+\begin{proof}
+The annihilator in $V$ of $\sum_i L_i$ consists of those $v$ on which
+every functional in every $L_i$ vanishes. By the double-annihilator
+identity for finite-dimensional spaces, this set is
+$\bigcap_i K_i=\{0\}$. A subspace of $V^*$ with zero annihilator has
+dimension $d$ and equals $V^*$.
+\end{proof}
+
+\begin{lemma}[Dual construction of a sunflower subspace]\label{lem:dual}
+Suppose $I\subsetneq[n]$ and $T:V^*\to F^\ell$ is a surjective linear
+map such that $T(L_i)=0$ for $i\in I$ and $T(L_j)=F^\ell$ for $j\notin I$.
+Then $V$ contains a subspace $P$ of dimension $\ell$ with
+\begin{equation}\label{eq:P}
+ P\subseteq K_i\quad(i\in I),\qquad
+ P\cap K_j=\{0\}\quad(j\notin I).
+\end{equation}
+Consequently, any $r\leq q^\ell$ distinct parameters in $P$ give
+an $r$-sunflower in $\code_K$.
+\end{lemma}
+\begin{proof}
+Dualize $T$. Its dual
+$T^*:(F^\ell)^*\to V^{**}$ is injective: if $\lambda\circ T=0$,
+surjectivity of $T$ implies $\lambda=0$. Identify $V^{**}$ with $V$
+by evaluation, and let $P$ be the image of $T^*$ under this
+identification. Then $\dim P=\ell$, and for
+$p=T^*\lambda\in P$ the evaluation identity is
+\begin{equation}\label{eq:eval}
+ \varphi(p)=\lambda(T\varphi)\qquad(\varphi\in V^*).
+\end{equation}
+If $i\in I$, the right side vanishes for every $\varphi\in L_i$.
+The double-annihilator identity implies $p\in K_i$.
+
+If $j\notin I$ and $p=T^*\lambda\in P\cap K_j$, then
+$\lambda(T\varphi)=\varphi(p)=0$ for every $\varphi\in L_j$.
+Since $T(L_j)=F^\ell$, the functional $\lambda$ vanishes on its entire
+domain. Thus $\lambda=0$ and $p=0$, proving \eqref{eq:P}.
+
+There are $q^\ell$ points in $P$, so choose distinct
+$p_1,\ldots,p_r\in P$. At a coordinate $i\in I$, all their cosets
+are zero. At a coordinate $j\notin I$, equality of two cosets would
+give $p_a-p_b\in P\cap K_j=\{0\}$ and hence $a=b$.
+The words themselves are distinct by Lemma~\ref{lem:card}.
+They therefore form the required sunflower. Every word used here
+belongs to the code because the code is the full image of $V$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Definition~\ref{def:deficiency} to the annihilator spaces $L_i$.
+The finite set of subsets of $[n]$ contains a maximizer of $\delta$.
+If a maximizing set $I$ were proper, Lemma~\ref{lem:max} would give
+the quotient inequalities, and Lemma~\ref{lem:separation} would give
+a surjective map $T$ that is zero on $L_i$ for $i\in I$ and surjective
+on each $L_j$ for $j\notin I$. Lemma~\ref{lem:dual} would then produce
+an $r$-sunflower, a contradiction. Thus every maximizer is $[n]$.
+
+The empty set is proper because $n\geq1$. It is not a maximizer, so
+\[
+ \delta([n])>\delta(\varnothing)=0.
+\]
+By Lemma~\ref{lem:ann}, this says $\ell n-d>0$.
+Since $d$ and $\ell n$ are integers, $d\leq\ell n-1$.
+Lemma~\ref{lem:card} now gives
+$|\code_K|=q^d\leq q^{\ell n-1}$.
+Finally, the positive integer powers of $q\geq2$ eventually exceed
+$r$, so the minimum in \eqref{eq:ell} exists. Substituting that
+exponent gives the last assertions.
+\end{proof}
+
+\section{The large-field case and a field-independent estimate}\label{sec:consequences}
+
+\begin{proposition}[A nonzero line is already enough]\label{prop:line}
+Under \eqref{eq:kernel}, if $r\leq q$ and $\code_K$ is
+$r$-sunflower-free, then $V=\{0\}$.
+\end{proposition}
+\begin{proof}
+Suppose $v\ne0$. The line $Fv$ has $q$ points. For each $i$, either
+$v\in K_i$, in which case all points of $Fv$ have the same zero coset,
+or $v\notin K_i$. In the latter case, if
+$av+K_i=bv+K_i$ and $a\ne b$, closure under multiplication by
+$(a-b)^{-1}$ would imply $v\in K_i$, a contradiction.
+Thus the quotient map on the line is injective in that coordinate.
+Choose $r$ distinct points of the line. By \eqref{eq:kernel} their
+words are distinct, and the coordinate alternatives just proved
+make them a sunflower. This contradicts sunflower-freeness.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:uniform}]
+If $q\geq r$, Proposition~\ref{prop:line} implies $d=0$ and
+$|\code_K|=1$. Since $r\geq3$ and $n\geq1$, we have $1<(r^2)^n$.
+
+Suppose $q<r$ and use $\ell_0$ from \eqref{eq:ell}.
+It is positive, and its minimality implies $q^{\ell_0-1}<r$.
+Consequently
+\[
+ q^{\ell_0}=q\,q^{\ell_0-1}<qr<r^2.
+\]
+Theorem~\ref{thm:main} and $n>0$ now give
+\[
+ |\code_K|\leq q^{\ell_0n-1}
+       \leq(q^{\ell_0})^n<(r^2)^n.
+\]
+This proves all the assertions.
+\end{proof}
+
+\begin{remark}[Boundary cases]
+Positive $n$ is needed for the strict bound. If $n=0$, the common
+kernel is $V$, so \eqref{eq:kernel} forces $V=\{0\}$. The code is
+then a singleton, and the proposed strict inequality would be
+$1<1$. Constant coordinates cause no difficulty when $n>0$; they
+are included among the coordinate blocks and in the constant side
+of the sunflower condition.
+\end{remark}
+
+\section{The faithful tagged-set formulation}\label{sec:tags}
+
+Let $A_1,\ldots,A_n$ be arbitrary sets, with no requirement that they
+be equal. Their disjoint union is
+$\bigsqcup_i A_i=\{(i,a):i\in[n],\ a\in A_i\}$.
+
+\begin{definition}[Tagged row]
+For $x\in\prod_i A_i$, define
+\[
+ \tagrow(x)=\{(i,x_i):i\in[n]\}.
+\]
+The coordinate tag is part of the ground-set element.
+\end{definition}
+
+\begin{lemma}[Cardinality and faithfulness]\label{lem:tagfaith}
+Every tagged row has exactly $n$ elements, and $\tagrow$ is injective.
+\end{lemma}
+\begin{proof}
+Different indices give different tagged elements, so the defining
+map from $[n]$ into $\tagrow(x)$ is a bijection. If
+$\tagrow(x)=\tagrow(y)$, then $(i,x_i)\in\tagrow(y)$.
+The only element of $\tagrow(y)$ with first coordinate $i$ is
+$(i,y_i)$, so $x_i=y_i$ for every $i$.
+\end{proof}
+
+\begin{proposition}[Word and set sunflowers]\label{prop:bridge}
+For $r\geq3$, words $x^1,\ldots,x^r$ form a word sunflower if and
+only if the distinct tagged sets
+\[
+ \tagrow(x^1),\ldots,\tagrow(x^r)
+\]
+have one common pairwise-intersection
+core.
+\end{proposition}
+\begin{proof}
+For a word sunflower, let $H$ consist of the tagged symbols at the
+coordinates where all words agree. At those coordinates, each
+pair of tagged sets has that one symbol in common. At every other
+coordinate, pairwise distinctness means the two sets have no
+element in common. Their intersection is therefore $H$ for every
+pair of different petals. Distinctness of sets follows from
+Lemma~\ref{lem:tagfaith}.
+
+Conversely, suppose all pairwise intersections of distinct tagged
+sets equal $H$. Distinctness of words follows from that of sets.
+Fix a coordinate $i$. If no two words have equal symbols there,
+the coordinate is pairwise distinct. Otherwise let
+$x^a_i=x^b_i=z$ for $a\ne b$. Then $(i,z)\in H$.
+For every petal $c$, choose a different petal $e$; such an $e$
+exists since $r\geq3$. Since
+$H=\tagrow(x^c)\cap\tagrow(x^e)$, the element $(i,z)$ belongs to
+$\tagrow(x^c)$, and thus $x^c_i=z$. The coordinate is constant.
+This proves the alternatives in Definition~\ref{def:word}.
+\end{proof}
+
+\begin{corollary}[Tagged coset family]\label{cor:tag}
+Under \eqref{eq:kernel}, the family
+\[
+ \mathcal S_K=\{\tagrow(c_K(v)):v\in V\}
+\]
+is a family of $q^d$ distinct $n$-element sets. If $n\geq1$, $r\geq3$,
+and it is $r$-sunflower-free in the usual set sense, then
+\[
+ |\mathcal S_K|\leq q^{\ell_0n-1},\qquad
+ |\mathcal S_K|<(r^2)^n.
+\]
+\end{corollary}
+\begin{proof}
+Combine Lemmas~\ref{lem:card} and~\ref{lem:tagfaith} for the exact size
+and rank. Proposition~\ref{prop:bridge} transfers the explicit set
+sunflower-freeness hypothesis to the word code. Apply
+Theorems~\ref{thm:main} and~\ref{thm:uniform}.
+\end{proof}
+
+\section{Arbitrary ambient affine translates}\label{sec:affine}
+
+Choose any tuple $a=(a_i)_i\in\prod_i V/K_i$, and set
+\[
+ c_{K,a}(v)=a+c_K(v),\qquad \code_{K,a}=a+\code_K.
+\]
+The tuple $a$ need not belong to $\code_K$.
+
+\begin{proposition}[Translation invariance]\label{prop:affine}
+The map $x\mapsto a+x$ preserves the word-sunflower condition and
+is a bijection from $\code_K$ onto $\code_{K,a}$. In particular,
+one code is $r$-sunflower-free if and only if the other is.
+Under \eqref{eq:kernel}, $|\code_{K,a}|=q^d$.
+\end{proposition}
+\begin{proof}
+Translation by $a$ has inverse translation by $-a$. At each
+coordinate, cancellation gives
+$a_i+x_i=a_i+y_i$ if and only if $x_i=y_i$.
+It therefore preserves both constancy and pairwise distinctness,
+as well as distinctness of words. The stated bijection and
+Lemma~\ref{lem:card} give the cardinality.
+\end{proof}
+
+\begin{corollary}[Affine word and set bounds]\label{cor:affine}
+If $n\geq1$, $r\geq3$, \eqref{eq:kernel} holds, and
+$\code_{K,a}$ is $r$-sunflower-free, then
+\[
+ d<\ell n\quad(r\leq q^\ell),\qquad
+ |\code_{K,a}|\leq q^{\ell_0n-1},\qquad
+ |\code_{K,a}|<(r^2)^n.
+\]
+The same cardinality conclusions hold for
+$\{\tagrow(c_{K,a}(v)):v\in V\}$ when that tagged family is
+explicitly assumed to contain no $r$-sunflower of sets.
+\end{corollary}
+\begin{proof}
+Use Proposition~\ref{prop:affine} to transfer sunflower-freeness and
+cardinality to the linear image. Theorems~\ref{thm:main}
+and~\ref{thm:uniform} give the word bounds. For tagged sets,
+Proposition~\ref{prop:bridge} supplies the word hypothesis and
+Lemma~\ref{lem:tagfaith} preserves cardinality.
+\end{proof}
+
+An ambient translate is more general than replacing $v$ by $v+v_0$
+inside $V$. That replacement merely reparametrizes $\code_K$ and
+does not produce a new coset in the ambient product.
+
+\section{Product examples and limitations}
+
+\begin{proposition}[Full products]\label{prop:product}
+Let $s\geq0$, let $V=(F^s)^n$, and let $K_i$ be the kernel of the
+$i$th block projection. Then
+\[
+ \bigcap_i K_i=\{0\},\qquad \dim V=ns,\qquad |\code_K|=q^{ns}.
+\]
+If $r\geq3$ and $q^s<r$, this full code is $r$-sunflower-free.
+\end{proposition}
+\begin{proof}
+A tuple in all projection kernels has every block zero, proving
+the common-kernel assertion. The product contains $n$ blocks of
+dimension $s$, so its dimension is $ns$ and its size is $q^{ns}$.
+Each quotient $V/K_i$ is naturally identified with $F^s$, and
+the coset row map identifies the code with the entire product.
+
+Suppose there were $r$ distinct sunflower words. A coordinate
+alphabet has only $q^s<r$ elements, so the pairwise-distinct
+alternative is impossible at every coordinate. Every coordinate
+would be constant, making all words equal. This contradicts their
+distinctness. The argument includes $s=0$.
+\end{proof}
+
+\begin{corollary}[Least-exponent lower example]\label{cor:lower}
+For $\ell_0$ from \eqref{eq:ell}, the choice $s=\ell_0-1$ gives
+an $r$-sunflower-free full linear code of size
+$q^{n(\ell_0-1)}$ and dimension $n(\ell_0-1)$.
+\end{corollary}
+\begin{proof}
+Minimality of the positive integer $\ell_0$ gives
+$q^{\ell_0-1}<r$, so Proposition~\ref{prop:product} applies.
+\end{proof}
+
+For fixed $q,r$ and $n\geq1$, the product dimension and the proved
+upper bound leave the interval
+\[
+ n(\ell_0-1)\ \leq\ \text{largest possible dimension}\
+ \leq\ \ell_0n-1.
+\]
+The lower examples do not establish sharpness of the upper bound
+for $n\geq2$. For $n=1$ the two displayed dimension bounds agree.
+No bound here concerns arbitrary sunflower-free set systems, or
+arbitrary nonlinear subfamilies of a code.
+
+\section{Formalization and theorem map}\label{sec:formal}
+
+The entry module for this article is \nolinkurl{linear-codes/SunflowerFree.lean}.
+
+The accompanying formalization uses Lean~4.36.0~\cite{lean4} and mathlib4 revision \nolinkurl{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. The community reference~\cite{mathlib} describes the earlier Lean~3 library. The source archive accompanying this review version, \nolinkurl{lean-source-20261130.zip}, has SHA-256 \nolinkurl{b2274e60f111aba80c001d75ed9a3fab8782713b48c142bb25da2c8b9f9cdf7f} and includes pinned build files and public Lean/Lake reproduction instructions. The transitive axiom audit permits no dependencies outside \texttt{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}, and excludes \texttt{sorryAx}. Source version DOI: \nolinkurl{10.5281/zenodo.24683850}.
+
+The Lean binder \texttt{k} denotes the sufficient field-power exponent $\ell$.
+Every declaration in the table has prefix \path{LinearCosetSunflower.}; file
+names are relative to \path{linear-codes/}. The table preserves the distinction
+between the formal Rado sufficiency endpoint and its elementary necessity
+proof in the text, and between the formal dual parameter endpoint and the
+subspace exposition.
+
+\begin{longtable}{@{}p{0.27\textwidth}p{0.67\textwidth}@{}}
+\toprule
+Paper statement & Lean declarations and file\\
+\midrule
+\endfirsthead
+\toprule
+Paper statement & Lean declarations and file\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Lemma~\ref{lem:card} & \path{cosetRow_injective}, \path{full_code_card}
+in \path{LinearCosetSunflower.lean}.\\[4pt]
+Lemma~\ref{lem:rado} & \path{independent_representatives}
+in \path{LinearCosetSunflower.lean}; the formal endpoint is the
+sufficiency direction, while necessity is the elementary dimension
+argument in the paper.\\[4pt]
+Lemmas~\ref{lem:separation} and~\ref{lem:max} &
+\path{exists_separating_map}, \path{quotient_hall_of_max},
+\path{proper_max_has_separating_map}
+in \path{LinearCosetSunflower.lean}.\\[4pt]
+Lemma~\ref{lem:ann} & \path{full_annihilator_sum},
+\path{full_annihilator_rank} in \path{LinearCosetSunflower.lean}.\\[4pt]
+Lemma~\ref{lem:dual} & \path{exists_parameter_flower_of_dual_map}
+in \path{DualFlower.lean}; it returns the selected distinct
+parameters and coordinate alternatives directly.\\[4pt]
+Theorem~\ref{thm:main} & \path{full_linear_dimension_lt},
+\path{full_linear_dimension_le}, \path{full_linear_card_bound},
+\path{least_exponent}, \path{full_linear_dimension_le_clog},
+\path{full_linear_card_bound_clog}
+in \path{LinearCosetSunflower.lean}.\\[4pt]
+Proposition~\ref{prop:line} & \path{dimension_zero_of_field_card_ge},
+\path{full_linear_card_one_of_field_card_ge}
+in \path{LinearCosetSunflower.lean}.\\[4pt]
+Theorem~\ref{thm:uniform} & \path{full_linear_card_lt_sq_pow}
+in \path{SunflowerExtensions.lean}.\\[4pt]
+Lemma~\ref{lem:tagfaith}, Proposition~\ref{prop:bridge},
+Corollary~\ref{cor:tag} & \path{taggedRow_card},
+\path{taggedRow_injective}, \path{wordSunflower_iff_tagged},
+\path{isSunflower_iff_tagged}, \path{full_tagged_card},
+\path{full_tagged_card_lt_sq_pow}
+in \path{SunflowerExtensions.lean}.\\[4pt]
+Proposition~\ref{prop:affine}, Corollary~\ref{cor:affine} &
+\path{wordSunflower_add_iff}, \path{affineSunflowerFree_iff},
+\path{affineSunflower_iff_tagged}, \path{affine_code_card_eq},
+\path{affine_code_card}, \path{full_affine_card_bound_clog},
+\path{full_affine_card_lt_sq_pow}, \path{affine_tagged_card},
+\path{affine_tagged_card_lt_sq_pow}
+in \path{SunflowerExtensions.lean}.\\[4pt]
+Proposition~\ref{prop:product}, Corollary~\ref{cor:lower} &
+\path{product_common_kernel}, \path{product_dimension},
+\path{product_code_card}, \path{product_sunflowerFree},
+\path{lower_product_construction}, \path{lower_product_clog}
+in \path{SunflowerExtensions.lean}.\\
+\end{longtable}
+
+\section{Comparison, provenance, and remaining questions}\label{sec:comparison}
+
+Plasma AI's informal claim L268~\cite{plasma}, dated October~19, 2026 in its
+claim metadata, records the same full affine linear class, the least-exponent
+dimension and cardinality bounds, the strict $(r^2)^n$ estimate, and the
+large-field singleton case. It is an author-recorded informal argument, not
+a Lean formalization. The claim and proof were inspected in
+\url{https://github.com/plasma-ai/erdos}, revision
+\nolinkurl{6ca84eeb1eb98dcb7012e2a628982cfc0b3b809d}.
+
+Both arguments use independent representatives, integer deficiency, quotient
+contraction, a simultaneous separating map, and duality. The difference is
+one of presentation; the underlying mechanism is the same. We are not aware
+of an earlier machine-checked proof of this explicit restricted bound.
+The earlier record also discusses dense subsets of affine linear
+families~\cite{plasma-dense}; that extension is outside the present formalization.
+
+These results do not resolve the unrestricted Erd\H{o}s Problem~\#20. Within
+the full linear setting, the product constructions leave a possible
+dimension gap of $n-1$ for $n\geq2$ and $q<r$; no general assertion closing
+that gap is made here.
+
+\section*{Competing interests}
+
+The author is Chief Scientist and Head of AMQIC, which develops DOCTENSA.
+
+\section*{Statement on the use of artificial intelligence}
+
+The proofs and text were prepared with the assistance of DOCTENSA, a scientific and technical instrument for the management of artificial intelligence developed by AMQIC. DOCTENSA was used to assist in drafting Lean~4 proofs and editing the manuscript. The formalized mathematical statements and their proofs in the accompanying Lean development were verified by the Lean~4 kernel (Lean~4.36.0; mathlib revision \nolinkurl{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}; no \texttt{sorry}; transitive axiom dependencies limited to \texttt{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}). The author reviewed all content and takes full responsibility for it. No artificial intelligence system is listed as an author. Details of DOCTENSA are proprietary and are not disclosed.
+
+\section*{Computational tools}
+
+The earlier report describes a Python Q-Calculator layer with QRACE
+\cite[Sec.~5.1 and App.~A.3]{qcalc-report}. The current Rust command-line
+frontend and native core integrate the QRACE SDK and ETag-bound batches,
+retaining Python symbolic/numerical compatibility. QRACE vM16 (M16/Q16)
+emulates quantum circuits exactly on a classical CPU. The retained records
+do not establish a calculator sweep or code enumeration for this article.
+Calculator outputs are not premises of its Lean kernel-checked proofs.
+
+\begin{thebibliography}{9}
+\bibitem{erdos-rado}
+P. Erd\H{o}s and R. Rado,
+\emph{Intersection theorems for systems of sets},
+J. London Math. Soc. \textbf{s1-35} (1960), no.~1, 85--90.
+\href{https://doi.org/10.1112/jlms/s1-35.1.85}{doi:10.1112/jlms/s1-35.1.85}.
+
+\bibitem{rado}
+R. Rado,
+\emph{A theorem on independence relations},
+Quart. J. Math. \textbf{os-13} (1942), no.~1, 83--89.
+\href{https://doi.org/10.1093/qmath/os-13.1.83}{doi:10.1093/qmath/os-13.1.83}.
+\bibitem{plasma}
+Plasma AI, \emph{An exponential sunflower bound for affine linear word families},
+claim L268, identifier \nolinkurl{2026_10_19_plasma_ai}, dated October~19, 2026
+in the claim metadata, Erd\H{o}s Problems wiki.
+Claim: \url{https://erdosproblems.ai/wiki/problems/set_systems/E0020/claims/2026_10_19_plasma_ai}.
+Proof: \url{https://erdosproblems.ai/wiki/theory/set_systems/L268_linear_word_sunflowers/_proof}.
+Accessed November~30, 2026.
+
+\bibitem{lean4}
+L. de Moura and S. Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction---CADE 28, Lecture Notes in Computer Science
+\textbf{12699}, Springer, 2021, 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in Proceedings of the 9th ACM SIGPLAN International Conference on Certified
+Programs and Proofs (CPP~'20), ACM, 2020, 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{asu}
+N. Alon, A. Shpilka, and C. Umans,
+\emph{On sunflowers and matrix multiplication},
+Comput. Complexity \textbf{22} (2013), no.~2, 219--243.
+\href{https://doi.org/10.1007/s00037-013-0060-1}{doi:10.1007/s00037-013-0060-1}.
+Preprint: ECCC TR11-067, \url{https://eccc.weizmann.ac.il/report/2011/067/}.
+
+\bibitem{naslund-sawin}
+E. Naslund and W. Sawin,
+\emph{Upper bounds for sunflower-free sets},
+Forum Math. Sigma \textbf{5} (2017), e15.
+\href{https://doi.org/10.1017/fms.2017.12}{doi:10.1017/fms.2017.12}.
+
+\bibitem{plasma-dense}
+Plasma AI, \emph{An exponential bound for linear word families}, research note,
+section ``Dense subsets of a linear family'', inspected repository revision
+\nolinkurl{6ca84eeb1eb98dcb7012e2a628982cfc0b3b809d}.
+\url{https://github.com/plasma-ai/erdos/blob/6ca84eeb1eb98dcb7012e2a628982cfc0b3b809d/wiki/research/sunflower_exponential_bound/linear_word_families.md},
+accessed November~30, 2026.
+
+\bibitem{qcalc-report}
+A.S. Musienko,
+\emph{The foundations of programming: the approach of the developer behind
+Quantonia and QRACE}, Scientific, Technical and Organizational Account,
+Bishkek, Kyrgyz Republic, November~16, 2026, AMQIC-hosted author report.
+\url{https://amqic.ai/assets/public/signed-abstracts/08199571fd3d3638c9d5b36b704dffd0212f34e19efb5bc4f3c64d1f2006f619/en/e3c999c3-6f0d-4ad7-906e-241fb6b10573/AMQIC-Quantonia-QRACE-EN.pdf}, accessed November~30, 2026.
+\end{thebibliography}
+\end{document}

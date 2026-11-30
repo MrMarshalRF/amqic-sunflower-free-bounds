@@ -1,0 +1,13 @@
+# Lean dependencies and generated build output
+.lake/
+build/
+__pycache__/
+*.pyc
+# Local editor and operating-system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Local credentials
+.env
+.env.*

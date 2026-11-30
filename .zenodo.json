@@ -1,0 +1,91 @@
+{
+  "title": "Partial sunflower theorems: Lean formalization and companion articles",
+  "upload_type": "software",
+  "description": "Lean 4 formalizations of restricted sunflower-free structures: full finite-field linear coset codes, private certificates and full-fiber cardinality bounds, and weighted intersections with ordinary fractional covers. The repository also contains three English companion articles. These partial results do not resolve the unrestricted sunflower conjecture. Lean sources and supporting code are Apache-2.0; papers and TeX sources are CC-BY-4.0. The separately preserved frozen Lean archive is a distinct release asset.",
+  "creators": [
+    {
+      "name": "Musienko, A.S.",
+      "affiliation": "Independent researcher, Bishkek city, Kyrgyz Republic",
+      "orcid": "0009-0000-3652-5093"
+    }
+  ],
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "language": "eng",
+  "keywords": [
+    "sunflower conjecture",
+    "extremal set theory",
+    "finite fields",
+    "fractional covers",
+    "Lean 4",
+    "formal verification",
+    "MSC 2020: 05D05",
+    "MSC 2020: 94B05",
+    "MSC 2020: 94B65",
+    "MSC 2020: 68V20",
+    "MSC 2020: 94B25",
+    "MSC 2020: 05C65",
+    "MSC 2020: 05C35",
+    "MSC 2020: 90C20"
+  ],
+  "subjects": [
+    {
+      "term": "05D05: Extremal set theory",
+      "identifier": "https://mathscinet.ams.org/msc/msc2020.html?t=05D05",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 2020: 94B05",
+      "identifier": "https://mathscinet.ams.org/msc/msc2020.html?t=94B05",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 2020: 94B65",
+      "identifier": "https://mathscinet.ams.org/msc/msc2020.html?t=94B65",
+      "scheme": "url"
+    },
+    {
+      "term": "68V20: Formalization of mathematics in connection with theorem provers",
+      "identifier": "https://mathscinet.ams.org/msc/msc2020.html?t=68V20",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 2020: 94B25",
+      "identifier": "https://mathscinet.ams.org/msc/msc2020.html?t=94B25",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 2020: 05C65",
+      "identifier": "https://mathscinet.ams.org/msc/msc2020.html?t=05C65",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 2020: 05C35",
+      "identifier": "https://mathscinet.ams.org/msc/msc2020.html?t=05C35",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 2020: 90C20",
+      "identifier": "https://mathscinet.ams.org/msc/msc2020.html?t=90C20",
+      "scheme": "url"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24683574",
+      "scheme": "doi",
+      "relation": "isSupplementTo"
+    },
+    {
+      "identifier": "10.5281/zenodo.24683690",
+      "scheme": "doi",
+      "relation": "isSupplementTo"
+    },
+    {
+      "identifier": "10.5281/zenodo.24683785",
+      "scheme": "doi",
+      "relation": "isSupplementTo"
+    }
+  ],
+  "notes": "Article DOIs are reserved pending publication. This metadata file does not publish or update any Zenodo record. The Apache-2.0 license field describes the software; papers/ is separately licensed under CC BY 4.0 as stated in papers/LICENSE.md."
+}

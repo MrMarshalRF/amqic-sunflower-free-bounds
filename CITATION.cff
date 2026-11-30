@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite this companion Lean formalization or the relevant article. The source DOI is reserved; its record is unpublished."
+type: software
+title: "Partial sunflower theorems: Lean sources and verification evidence"
+authors:
+  - family-names: Musienko
+    given-names: A.S.
+    affiliation: "Independent researcher, Bishkek city, Kyrgyz Republic"
+    email: science@amqic.ai
+    orcid: "https://orcid.org/0009-0000-3652-5093"
+doi: 10.5281/zenodo.24683850
+license: Apache-2.0
+abstract: "Companion Lean formalization of partial sunflower theorems, with pinned dependencies, theorem hypotheses, public reproduction commands and historical audit output. Unpublished release candidate; remote CI has not run."

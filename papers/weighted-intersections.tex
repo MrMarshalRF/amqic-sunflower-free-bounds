@@ -1,0 +1,465 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=27.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{booktabs,longtable,array}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={A.S. Musienko},pdftitle={Weighted Quadratic Intersection Bounds and Fractional Covers for Sunflower-Free Set Systems}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title[Weighted intersections and fractional covers]{Weighted Quadratic Intersection Bounds and Fractional Covers for Sunflower-Free Set Systems}
+\author{A.S. Musienko}
+\address{Independent researcher, Bishkek city, Kyrgyz Republic}
+\email{science@amqic.ai}
+\thanks{ORCID: \url{https://orcid.org/0009-0000-3652-5093}. Version DOI: \nolinkurl{10.5281/zenodo.24683785}. Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}.}
+\date{November 30, 2026}
+\keywords{Sunflower, weighted intersection, clique-free graph, fractional cover, Lean formalization}
+\subjclass[2020]{Primary 05D05; Secondary 05C65, 05C35, 90C20, 68V20}
+
+\begin{document}
+\begin{abstract}
+Let $(A_i)_{i\in V}$ be a nonempty finite indexed system of $n$-element sets with no $r$ distinct indices whose sets have equal pairwise intersections, where $r\geq3$. For a real probability vector $\mu$, put $\alpha=\sum_i\mu_i^2$ and $m_x=\sum_{i:x\in A_i}\mu_i$. We prove
+\[
+ \sum_xm_x^2\geq\frac{2+(r-1)(n-2)\alpha}{2r-3}.
+\]
+For an intersecting system, the constant $2$ in the numerator improves to $2(r-1)$. The proof retains the ordered mass of disjoint pairs and applies a weighted clique-free graph inequality both to singleton-intersection graphs and to the disjointness graph. Minimization on the full real probability simplex then produces an ordinary fractional cover. For $n\geq2$ and $M=|V|$, its cost is at most
+\[
+ \frac{(2r-3)nM}{2M+(r-1)(n-2)}\leq (r-\tfrac32)n.
+\]
+All row directions, including rows of zero minimizing weight, enter the cover argument. We give complete proofs and identify the corresponding declarations in an accompanying Lean formalization.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A sunflower is a collection of sets whose pairwise intersections all coincide. The common intersection is called the core; an empty core is allowed. This notion, also called a $\Delta$-system, is central to the intersection theory of finite set systems developed by Erd\H{o}s and Rado~\cite{ER}. Here we study a quadratic statistic of a probability distribution on a sunflower-free system and its consequence for fractional covering.
+
+The relevant graph estimate is the weighted clique inequality associated with the Motzkin--Straus theorem~\cite{MS}. We supply a mass-merging proof in the ordered-pair convention used throughout the article. Applying this estimate to the graph of pairs with full intersection exactly $\{x\}$ controls the contribution at each point $x$. Pairs with larger intersections give a second term. Disjoint pairs require an explicit correction, and a second application of the graph estimate controls that correction.
+
+The resulting inequality holds for every nonnegative real probability vector. A separate minimization argument turns it into a fractional cover: at a global minimizer of the quadratic statistic, movement toward each row has nonnegative one-sided first-order coefficient. This gives a covering inequality for every actual row, even when that row has zero weight in the minimizer.
+
+The conclusions concern ordinary fractional covers. We make no integrality or rounding assertion, no private-certificate or conflict-aware covering assertion, and no bound on the cardinality of unrestricted sunflower-free families. The graph ingredient is classical. The purpose here is a self-contained derivation and a precise account of the accompanying formalization; no novelty, priority, or optimality claim is made.
+
+\subsection*{Related work and a covering baseline}
+Weighted and spread set systems enter the robust-sunflower approach of
+Alweiss, Lovett, Wu and
+Zhang~\cite{alwz}. Their spread weights are different from the minimizing
+distribution used here. For comparison, in a finite $r$-sunflower-free
+$n$-uniform system with $r\geq3$ and $n\geq2$, a maximal pairwise-disjoint
+subfamily contains at most $r-1$ rows; its union meets every row and gives
+an ordinary integral cover of cost at most $(r-1)n$. Our bound gives an
+ordinary fractional cover of cost at most $(r-\tfrac32)n$ under the stated
+hypotheses. It supplies no integral rounding or cardinality conclusion.
+
+\section{Set systems, weights, and statements}
+
+Let $V$ and $X$ be finite sets, with $V\ne\varnothing$, and write $M=|V|$. A row system is a map $i\mapsto A_i\subseteq X$. The index $i$ denotes an actual row, and different indices need not represent different sets. The system is \emph{$n$-uniform} if $|A_i|=n$ for every $i\in V$.
+
+\begin{definition}\label{def:free}
+For an integer $r\geq3$, the indexed system is \emph{$r$-sunflower-free} if there are no subset $S\subseteq V$ of size $r$ and set $K\subseteq X$ such that
+\[
+ A_i\cap A_j=K\qquad(i,j\in S,\ i\ne j).
+\]
+The core $K$ may be empty. The system is \emph{intersecting} if $A_i\cap A_j\ne\varnothing$ for every $i,j\in V$.
+\end{definition}
+
+For a simple family $\mathcal F$, take $V=\mathcal F$ and $A_i=i$, or any injective enumeration. In that case Definition~\ref{def:free} is the usual condition on distinct members. In a system with repeated rows, the indexed condition is an explicit assumption: sunflower-freeness of its set of distinct values alone is insufficient. For example, $r$ indices representing one set form an indexed sunflower.
+
+Let
+\begin{equation}\label{eq:simplex}
+ \Delta_V=\{\mu\in\R^V:\mu_i\geq0\ (i\in V),\ \sum_i\mu_i=1\}.
+\end{equation}
+For $\mu\in\Delta_V$, define
+\begin{equation}\label{eq:quantities}
+ \alpha=\sum_i\mu_i^2,\qquad
+ m_x=\sum_i\ind_{\{x\in A_i\}}\mu_i,\qquad
+ P=P(\mu)=\sum_xm_x^2.
+\end{equation}
+The coordinates of $\mu$ are arbitrary real numbers subject to~\eqref{eq:simplex}; zero coordinates are allowed. If $I,J$ are independent row indices with distribution $\mu$, then $P=\mathbb E|A_I\cap A_J|$ and $\alpha=\mathbb P(I=J)$.
+
+All double sums in this article run over ordered pairs. In particular, put
+\begin{equation}\label{eq:disjoint}
+ D_0=\sum_{\substack{i\ne j\\A_i\cap A_j=\varnothing}}\mu_i\mu_j.
+\end{equation}
+Thus $D_0$ is twice the sum over unordered disjoint pairs.
+
+\begin{theorem}[Weighted intersection bound]\label{thm:weighted}
+Let $r\geq3$ and let $(A_i)_{i\in V}$ be a finite $n$-uniform indexed $r$-sunflower-free system. For every $\mu\in\Delta_V$,
+\begin{equation}\label{eq:weighted}
+ (2r-3)P\geq 2+(r-1)(n-2)\alpha.
+\end{equation}
+More precisely,
+\begin{equation}\label{eq:corrected}
+ (2r-3)P\geq 2(r-1)(1-D_0)+(r-1)(n-2)\alpha.
+\end{equation}
+If the system is intersecting, then
+\begin{equation}\label{eq:intersecting}
+ (2r-3)P\geq 2(r-1)+(r-1)(n-2)\alpha.
+\end{equation}
+\end{theorem}
+
+The weighted inequalities require no positivity assumption on the individual row weights. Their proof also permits ranks below two. The rank restriction in the next statement ensures that the coefficient of $\alpha$ can be replaced by the elementary lower bound $1/M$ in the needed direction.
+
+\begin{definition}
+An \emph{ordinary fractional cover} of $(A_i)_{i\in V}$ is a vector $y\in\R^X$ such that
+\[
+ y_x\geq0\quad(x\in X),\qquad \sum_{x\in A_i}y_x\geq1\quad(i\in V).
+\]
+Its cost is $\sum_xy_x$.
+\end{definition}
+
+\begin{theorem}[Fractional cover]\label{thm:cover}
+Let $r\geq3$, $n\geq2$, and let $(A_i)_{i\in V}$ be a nonempty finite $n$-uniform indexed $r$-sunflower-free system. There exists an ordinary fractional cover $y$ with
+\begin{equation}\label{eq:cover}
+ \sum_xy_x\leq
+ \frac{(2r-3)nM}{2M+(r-1)(n-2)}
+ \leq (r-\tfrac32)n.
+\end{equation}
+In particular, this conclusion holds for every nonempty simple $n$-uniform $r$-sunflower-free family of $M$ sets.
+\end{theorem}
+
+\section{A weighted clique-free graph inequality}
+
+For a finite simple graph $G$ on $V$ and nonnegative real vertex weights $w_i$, write
+\[
+ t=\sum_iw_i,\qquad E_G(w)=\sum_i\sum_{j:\{i,j\}\in E(G)}w_iw_j.
+\]
+Each edge contributes twice. A graph is $K_r$-free if no $r$ vertices span a complete graph.
+
+\begin{lemma}\label{lem:graph}
+If $G$ is $K_r$-free and $r\geq3$, then
+\begin{equation}\label{eq:graph}
+ (r-1)E_G(w)\leq(r-2)t^2.
+\end{equation}
+The assertion includes zero weights and $t=0$.
+\end{lemma}
+
+\begin{proof}
+We reduce the size of the positive support without decreasing $E_G$. For a vertex $v$, let
+\[
+ L_v=\sum_{j:\{v,j\}\in E(G)}w_j.
+\]
+If two distinct positive-weight vertices $a,b$ are nonadjacent, exchange their names if necessary so that $L_a\leq L_b$. Replace $w_a$ by zero and $w_b$ by $w_b+w_a$, keeping all other weights fixed, and call the new vector $w'$. The total mass is unchanged, all weights remain nonnegative, and
+\begin{equation}\label{eq:merge}
+ E_G(w')-E_G(w)=2w_a(L_b-L_a)\geq0.
+\end{equation}
+Indeed, there is no edge between $a$ and $b$, and neither vertex has a loop. The only changed edge contributions are the edges incident with $a$ or $b$, so no quadratic correction survives in~\eqref{eq:merge}.
+
+Each such operation reduces the positive support by one. After finitely many operations the support is a clique, of some size $k\leq r-1$, with weights $u$ of total mass $t$ and $E_G(u)\geq E_G(w)$. If the support is empty then $t=E_G(w)=0$. Otherwise Cauchy's inequality gives
+\[
+ t^2\leq k\sum_i u_i^2\leq(r-1)\sum_i u_i^2.
+\]
+Since the support is a clique,
+\[
+ E_G(u)=t^2-\sum_i u_i^2\leq\frac{r-2}{r-1}t^2.
+\]
+Together with $E_G(w)\leq E_G(u)$, this proves~\eqref{eq:graph}.
+\end{proof}
+
+This is the upper-bound part of the classical Motzkin--Straus relationship, written for ordered pairs and arbitrary total mass. The proof above does not assume the existence of a maximizing vector or strictly positive weights.
+
+\section{Singleton intersections and the disjoint correction}
+
+For distinct indices put $k_{ij}=|A_i\cap A_j|$. Define the ordered weighted contribution of intersections of size at least two by
+\begin{equation}\label{eq:B}
+ B=\sum_{\substack{i\ne j\\k_{ij}\geq2}} k_{ij}\mu_i\mu_j.
+\end{equation}
+The following identities follow by exchanging finite sums:
+\begin{equation}\label{eq:expansion}
+ \sum_xm_x=n,\qquad
+ P=\sum_i\sum_j|A_i\cap A_j|\mu_i\mu_j.
+\end{equation}
+In particular, the diagonal contribution to the second sum is $n\alpha$.
+
+\begin{lemma}[Good-pair graphs]\label{lem:link}
+Under the hypotheses of Theorem~\ref{thm:weighted},
+\begin{equation}\label{eq:link}
+ P-(r-1)n\alpha\leq(r-1)B.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each $x\in X$, form a simple graph $G_x$ on the row indices by joining $i\ne j$ precisely when
+\begin{equation}\label{eq:good}
+ A_i\cap A_j=\{x\}.
+\end{equation}
+The equality in~\eqref{eq:good} concerns the full intersection of the two sets. An $r$-clique in $G_x$ would give an indexed sunflower with core $\{x\}$, so $G_x$ is $K_r$-free.
+
+Use the masked weights $w_i=\mu_i\ind_{\{x\in A_i\}}$, whose sum is $m_x$. On every edge of $G_x$ both endpoints contain $x$, so the ordered graph energy is
+\[
+ g_x=\sum_{\substack{i\ne j\\A_i\cap A_j=\{x\}}}\mu_i\mu_j.
+\]
+Lemma~\ref{lem:graph} gives
+\begin{equation}\label{eq:gx}
+ (r-1)g_x\leq(r-2)m_x^2.
+\end{equation}
+Let
+\[
+ b_x=\sum_{\substack{i\ne j\\x\in A_i\cap A_j\\k_{ij}\geq2}}\mu_i\mu_j,
+ \qquad d_x=\sum_{i:x\in A_i}\mu_i^2.
+\]
+Every ordered pair of rows containing $x$ belongs to exactly one of the singleton-intersection, larger-intersection, or diagonal cases. Hence
+\[
+ m_x^2=g_x+b_x+d_x.
+\]
+Substituting this identity in~\eqref{eq:gx} yields
+\[
+ m_x^2\leq(r-1)(b_x+d_x).
+\]
+Now sum over $x$. Each larger-intersection pair contributes once for each of its $k_{ij}$ common points, so $\sum_xb_x=B$. Uniformity gives $\sum_xd_x=n\alpha$. These two equalities prove~\eqref{eq:link}.
+\end{proof}
+
+\begin{lemma}[Larger intersections]\label{lem:bad}
+For any finite $n$-uniform system and $\mu\in\Delta_V$,
+\begin{equation}\label{eq:bad}
+ B\leq2P-2-2(n-1)\alpha+2D_0.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For an integer $k\geq2$, one has $k\leq2(k-1)$. Pairs with intersection size one contribute zero to $k-1$. Nonnegativity of the weights therefore gives
+\begin{align*}
+ B&\leq2\sum_{\substack{i\ne j\\k_{ij}\geq1}}(k_{ij}-1)\mu_i\mu_j\\
+  &=2\left((P-n\alpha)-\sum_{\substack{i\ne j\\k_{ij}\geq1}}\mu_i\mu_j\right).
+\end{align*}
+The total ordered off-diagonal mass is $1-\alpha$, of which $D_0$ is disjoint mass. Thus the last sum equals $1-\alpha-D_0$. Substitution proves~\eqref{eq:bad}.
+\end{proof}
+
+The sign and normalization of the last term matter. A disjoint ordered pair contributes no intersection energy but does contribute to total off-diagonal probability. Removing $D_0$ from~\eqref{eq:bad} would invalidate the general argument.
+
+\begin{proof}[Proof of Theorem~\ref{thm:weighted}]
+Combining Lemmas~\ref{lem:link} and~\ref{lem:bad}, and using $r-1>0$, gives
+\[
+ P-(r-1)n\alpha
+ \leq(r-1)\bigl(2P-2-2(n-1)\alpha+2D_0\bigr).
+\]
+Rearrangement yields~\eqref{eq:corrected}.
+
+Form the disjointness graph $H$ on $V$, where $i\ne j$ are adjacent when $A_i\cap A_j=\varnothing$. An $r$-clique in $H$ would be an indexed sunflower with empty core. Hence $H$ is $K_r$-free. Its ordered energy with weights $\mu$ is exactly $D_0$, and its total weight is one. Lemma~\ref{lem:graph} implies
+\begin{equation}\label{eq:D-bound}
+ (r-1)D_0\leq r-2.
+\end{equation}
+Consequently $2(r-1)(1-D_0)\geq2$, and~\eqref{eq:corrected} implies~\eqref{eq:weighted}. In an intersecting system $D_0=0$, so~\eqref{eq:corrected} gives~\eqref{eq:intersecting} directly.
+\end{proof}
+
+\begin{corollary}\label{cor:uniform}
+Under the hypotheses of Theorem~\ref{thm:weighted}, taking $\mu_i=1/M$ gives
+\[
+ \frac{1}{M^2}\sum_{i,j}|A_i\cap A_j|
+ \geq\frac{2+(r-1)(n-2)/M}{2r-3}.
+\]
+For an intersecting system the constant $2$ improves to $2(r-1)$.
+\end{corollary}
+
+\begin{proof}
+For the uniform distribution, $\alpha=1/M$, and the identity for $P$ in~\eqref{eq:expansion} applies.
+\end{proof}
+
+\section{Minimization on the full simplex}
+
+This section uses no sunflower assumption until the final lower bound on $P$. The domain is the full simplex~\eqref{eq:simplex}, including its boundary.
+
+\begin{lemma}\label{lem:minimizer}
+Every nonempty finite row system admits $\mu^*\in\Delta_V$ such that $P(\mu^*)\leq P(\nu)$ for every $\nu\in\Delta_V$.
+\end{lemma}
+
+\begin{proof}
+The set $\Delta_V$ is nonempty because it contains each point mass. It is closed in $\R^V$: its defining inequalities and equality are closed conditions. Each coordinate lies in $[0,1]$, so it is bounded and therefore compact. Each $m_x$ is linear in $\mu$, and $P$ is a finite sum of their squares. Thus $P$ is continuous and attains its minimum on $\Delta_V$.
+\end{proof}
+
+For a fixed probability vector $\mu$ and row $i$, define
+\begin{equation}\label{eq:rowdot}
+ R_i=\sum_{x\in A_i}m_x,\qquad
+ Q_i=\sum_x(\ind_{\{x\in A_i\}}-m_x)^2.
+\end{equation}
+For $0\leq s\leq1$, the vector $\mu^{(i,s)}=(1-s)\mu+s\delta_i$ is again in $\Delta_V$. Its point mass at $x$ is $m_x+s(\ind_{\{x\in A_i\}}-m_x)$. Expanding squares gives the exact identity
+\begin{equation}\label{eq:direction}
+ P(\mu^{(i,s)})=P(\mu)+2s(R_i-P(\mu))+s^2Q_i.
+\end{equation}
+
+\begin{lemma}[Every-row optimality]\label{lem:row}
+If $\mu$ is a global minimizer of $P$ on $\Delta_V$, then
+\begin{equation}\label{eq:row}
+ R_i\geq P(\mu)\qquad\text{for every }i\in V.
+\end{equation}
+This includes all indices for which $\mu_i=0$.
+\end{lemma}
+
+\begin{proof}
+Fix an arbitrary row $i$. Minimality and~\eqref{eq:direction} imply
+\[
+ 0\leq2s(R_i-P)+s^2Q_i\qquad(0\leq s\leq1).
+\]
+For completeness, if real numbers $a,b$ satisfy $0\leq2sa+s^2b$ for every $s\in[0,1]$, then $a\geq0$. Otherwise let $d=1-a+|b|$ and $s=-a/d$. One has $d>0$, $0<s\leq1$, and $sb\leq sd=-a$. It follows that
+\[
+ 2sa+s^2b=s(2a+sb)\leq sa<0,
+\]
+a contradiction. Apply this observation with $a=R_i-P$ and $b=Q_i$. No condition on the coordinate $\mu_i$ was used: the segment toward $\delta_i$ is feasible even when $\mu_i=0$.
+\end{proof}
+
+\begin{proposition}[A minimizing distribution gives a cover]\label{prop:cover}
+Let an $n$-uniform system have a minimizing probability vector $\mu$ with $P=P(\mu)>0$. Then
+\begin{equation}\label{eq:y}
+ y_x=\frac{m_x}{P}
+\end{equation}
+is an ordinary fractional cover, and its cost is exactly $n/P$.
+\end{proposition}
+
+\begin{proof}
+The point masses $m_x$ are nonnegative. Lemma~\ref{lem:row} gives, for every row $i$,
+\[
+ \sum_{x\in A_i}y_x=\frac{R_i}{P}\geq1.
+\]
+Finally~\eqref{eq:expansion} gives $\sum_xy_x=n/P$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cover}]
+Choose a global minimizer using Lemma~\ref{lem:minimizer}, and use its $P$ and $\alpha$. Since $n\geq2$, the right side of~\eqref{eq:weighted} is at least two. Thus $P>0$ and Proposition~\ref{prop:cover} applies.
+
+Cauchy's inequality on the $M$ row weights yields
+\begin{equation}\label{eq:alpha}
+ 1=\left(\sum_i\mu_i\right)^2\leq M\sum_i\mu_i^2=M\alpha.
+\end{equation}
+Put $c=(r-1)(n-2)\geq0$. Multiplying~\eqref{eq:weighted} by $M$ and using~\eqref{eq:alpha} gives
+\[
+ (2r-3)MP\geq2M+cM\alpha\geq2M+c.
+\]
+All denominators are positive, so
+\[
+ \frac nP\leq\frac{(2r-3)nM}{2M+c}.
+\]
+As $c\geq0$, this last quantity is at most $(2r-3)n/2=(r-\tfrac32)n$. The cover from~\eqref{eq:y} has cost $n/P$, proving both bounds.
+\end{proof}
+
+\begin{remark}\label{rem:scope}
+The minimizing distribution is obtained internally, rather than assumed in Theorem~\ref{thm:cover}. The proof does not use an interior stationary-point condition, and it does not restrict covering to the positive support of that distribution. The coefficients $y_x$ are ordinary point weights; they need not be integers. A fractional cover of small cost alone supplies no integral transversal of the same cost and no bound on $M$ of the kind sought in the unrestricted sunflower problem.
+\end{remark}
+
+\section{Formalization and reproducibility}
+
+The entry module for this article is \nolinkurl{WeightedIntersection.lean}, which uses \nolinkurl{WeightedGraph.lean}.
+
+The accompanying formalization uses Lean~4.36.0~\cite{Lean4} and mathlib4 revision \nolinkurl{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. The community reference~\cite{mathlib} describes the earlier Lean~3 library. The source archive accompanying this review version, \nolinkurl{lean-source-20261130.zip}, has SHA-256 \nolinkurl{b2274e60f111aba80c001d75ed9a3fab8782713b48c142bb25da2c8b9f9cdf7f} and includes pinned build files and public Lean/Lake reproduction instructions. The transitive axiom audit permits no dependencies outside \texttt{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}, and excludes \texttt{sorryAx}. Source version DOI: \nolinkurl{10.5281/zenodo.24683850}.
+
+The checked model has finite row-index and ground types. Names without an
+explicit namespace in Table~\ref{tab:map} belong to \code{WeightedIntersection}.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{0.36\textwidth}p{0.59\textwidth}@{}}
+\caption{Mathematical steps and Lean declarations.}\label{tab:map}\\
+\toprule
+Mathematical step & Declaration(s)\\
+\midrule
+\endfirsthead
+\toprule
+Mathematical step & Declaration(s)\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Definition~\ref{def:free} & \code{SunflowerFree}\\
+Lemma~\ref{lem:graph} & \code{WeightedGraph.}\allowbreak\code{ordered\_weight\_bound}\\
+Clique freedom of the two graph types & \code{goodGraph\_cliqueFree}; \code{disjointGraph\_cliqueFree}\\
+Identities~\eqref{eq:expansion} & \code{sum\_pointMass}; \code{collision\_expand}\\
+Lemma~\ref{lem:link} & \code{link\_partition}; \code{sum\_localBad}; \code{good\_mask}; \code{link\_lower}\\
+Lemma~\ref{lem:bad} & \code{badMass\_upper}\\
+Theorem~\ref{thm:weighted} & \code{weighted\_corrected}; \code{weighted\_collision\_bound}; \code{weighted\_collision}\\
+Intersecting improvement~\eqref{eq:intersecting} & \code{weighted\_intersecting\_bound}; \code{weighted\_intersecting\_collision}\\
+Lemma~\ref{lem:minimizer} & \code{simplex\_isCompact}; \code{collision\_continuous}; \code{exists\_collision\_minimizer}\\
+Identity~\eqref{eq:direction} & \code{mixture\_probability}; \code{pointMass\_mixture}; \code{collision\_mixture}\\
+Lemma~\ref{lem:row} & \code{quadratic\_right\_derivative\_nonneg}; \code{minimizer\_rowDot}\\
+Proposition~\ref{prop:cover} & \code{minimizer\_fractional\_cover}\\
+Theorem~\ref{thm:cover} & \code{diagonal\_card\_lower}; \code{collision\_pos\_of\_rank}; \code{fractional\_cost\_arithmetic}; \code{ordinary\_fractional\_cover\_bound}\\
+\end{longtable}
+\endgroup
+
+A finite family on an arbitrary ambient set can be represented on its finite
+union; this transport has no separate Lean endpoint. Corollary~\ref{cor:uniform}
+is the direct uniform-distribution specialization and has no separate named
+formal endpoint in this module.
+
+
+\section{Concluding observations}
+
+The proof combines three features: weighted clique control at each singleton intersection, preservation of the full ordered disjoint correction, and optimization over the entire real simplex. The first two give~\eqref{eq:weighted} and its intersecting improvement. The last converts a minimizing collision profile into a feasible ordinary fractional cover of every row. The finite-row denominator in~\eqref{eq:cover} records the additional information $M\alpha\geq1$ while its rank-linear relaxation follows by discarding a nonnegative term. No step converts the resulting fractional cover into an integral or private cover.
+
+\section*{Competing interests}
+
+The author is Chief Scientist and Head of AMQIC, which develops DOCTENSA.
+
+\section*{Statement on the use of artificial intelligence}
+
+The proofs and text were prepared with the assistance of DOCTENSA, a scientific and technical instrument for the management of artificial intelligence developed by AMQIC. DOCTENSA was used to assist in drafting Lean~4 proofs and editing the manuscript. The formalized mathematical statements and their proofs in the accompanying Lean development were verified by the Lean~4 kernel (Lean~4.36.0; mathlib revision \nolinkurl{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}; no \texttt{sorry}; transitive axiom dependencies limited to \texttt{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}). The author reviewed all content and takes full responsibility for it. No artificial intelligence system is listed as an author. Details of DOCTENSA are proprietary and are not disclosed.
+
+\section*{Computational tools}
+
+An earlier author report describes Q-Calculator's then-Python control layer
+and its integration with QRACE \cite[Sec.~5.1 and App.~A.3]{qcalc-report}.
+In the current implementation, the command-line frontend and native
+computational core are implemented in Rust; Python is retained for symbolic
+and numerical compatibility. The Rust core integrates the QRACE SDK and its
+exact quantum-computation emulator, referred to here as vM16 (M16/Q16).
+It supports ETag-bound batches and quantum-circuit emulation on a classical CPU.
+The tool can support exploratory finite-instance checks. Q-Calculator outputs
+are not premises of the proofs in this article; the formalized results rest
+on Lean kernel-checked proof terms.
+
+An archived calibration evaluated eight supplied finite measures by exact Python/SymPy arithmetic, including uniform examples, a biased measure, and disjoint unions of three and four triangles. It checked collision formulas and their inequality gaps. This calibration used a classical symbolic backend. It did not numerically minimize over the simplex or solve a fractional-cover linear program. The existence of a minimizer and feasibility of the derived cover are established by the mathematical and formal proofs.
+
+\begin{thebibliography}{9}
+\bibitem{ER}
+P. Erd\H{o}s and R. Rado,
+\emph{Intersection theorems for systems of sets},
+J. London Math. Soc. \textbf{s1-35} (1960), no.~1, 85--90.
+\href{https://doi.org/10.1112/jlms/s1-35.1.85}{doi:10.1112/jlms/s1-35.1.85}.
+
+\bibitem{Lean4}
+L. de Moura and S. Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction---CADE 28, Lecture Notes in Computer Science
+\textbf{12699}, Springer, 2021, 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in Proceedings of the 9th ACM SIGPLAN International Conference on Certified
+Programs and Proofs (CPP~'20), ACM, 2020, 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{MS}
+T. S. Motzkin and E. G. Straus,
+\emph{Maxima for graphs and a new proof of a theorem of Tur\'an},
+Canad. J. Math. \textbf{17} (1965), 533--540.
+\href{https://doi.org/10.4153/CJM-1965-053-6}{doi:10.4153/CJM-1965-053-6}.
+\bibitem{alwz}
+R. Alweiss, S. Lovett, K. Wu, and J. Zhang,
+\emph{Improved bounds for the sunflower lemma},
+Ann. of Math. \textbf{194} (2021), no.~3, 795--815.
+\href{https://doi.org/10.4007/annals.2021.194.3.5}{doi:10.4007/annals.2021.194.3.5}.
+Inspected preprint: \href{https://arxiv.org/abs/1908.08483v3}{arXiv:1908.08483v3}.
+
+\bibitem{qcalc-report}
+A.S. Musienko,
+\emph{The foundations of programming: the approach of the developer behind
+Quantonia and QRACE}, Scientific, Technical and Organizational Account,
+Bishkek, Kyrgyz Republic, November~16, 2026, AMQIC-hosted author report.
+\url{https://amqic.ai/assets/public/signed-abstracts/08199571fd3d3638c9d5b36b704dffd0212f34e19efb5bc4f3c64d1f2006f619/en/e3c999c3-6f0d-4ad7-906e-241fb6b10573/AMQIC-Quantonia-QRACE-EN.pdf}, accessed November~30, 2026.
+\end{thebibliography}
+\end{document}

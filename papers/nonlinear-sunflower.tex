@@ -1,0 +1,479 @@
+\documentclass[11pt]{amsart}
+\usepackage[a4paper,margin=27.5mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,longtable,array}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={A.S. Musienko},pdftitle={Private certificates, rational Kraft bounds, and full-fiber counts for sunflower-free codes}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\C}{\mathcal C}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathcal E}
+\newcommand{\D}{\mathcal D}
+\newcommand{\nb}{k_{\mathrm{nb}}}
+\newcommand{\price}[2]{p_{#1}(#2)}
+\newcommand{\mass}[1]{Z_1(#1)}
+\newcommand{\lean}[1]{\texttt{\small\detokenize{#1}}}
+
+\title[Private certificates and full-fiber counts]{Private certificates, rational Kraft bounds,\texorpdfstring{\\}{ }and full-fiber counts for sunflower-free codes}
+\author{A.S. Musienko}
+\address{Independent researcher, Bishkek city, Kyrgyz Republic}
+\email{science@amqic.ai}
+\thanks{ORCID: \url{https://orcid.org/0009-0000-3652-5093}. Version DOI: \nolinkurl{10.5281/zenodo.24683690}. Licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}.}
+\date{November 30, 2026}
+\keywords{Sunflower-free family, private certificate, coordinate code, full fiber, Lean formalization}
+\subjclass[2020]{Primary 05D05; Secondary 94B25, 94B65, 68V20}
+
+\begin{document}
+\begin{abstract}
+Let $\C$ be a nonempty finite simple code with one coordinate-tagged point at each of $n$ coordinates. No linearity or independence of coordinates is assumed. Write $k$ for the number of coordinates at which at least three points actually occur. For $r\ge3$, suppose that $\C$ contains no $r$ distinct rows with a common pairwise-intersection core. A private certificate for a row $A$ is a point set outside $A$ meeting every other actual row, and $p_\C(A)$ is its minimum cardinality. We prove
+\[
+ \begin{gathered}
+ \min_{A\in\C}p_\C(A)\le n-k+Q_r(k),\qquad
+ \sum_{A\in\C}2^{-p_\C(A)}\ge2^{-Q_r(k)},\\
+ Q_r(k)=\frac{(r-1)k(k+1)}2-k.
+ \end{gathered}
+\]
+The sum is an unnormalized rational mass. A separate counting argument proves $|\C|\le2^{n-k}(r-1)^k k!$, including the empty-family case, and hence $|\C|\le2^{n+(r-2)k^2}$. Both one- and two-point coordinates are handled by complete fibers. Detailed proofs and an exact map to the accompanying Lean declarations are provided. The estimates do not resolve the unrestricted sunflower conjecture, and no novelty or optimality claim is made.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+A sunflower is a collection of distinct sets whose pairwise intersections are all the same. The classical sunflower theorem of Erd\H{o}s and Rado bounds the size of a uniform family without a sunflower of a prescribed size \cite{erdos-rado}. In a coordinate representation, the ground points carry their coordinate labels: equal-looking symbols at different coordinates remain different points. This representation allows the number of coordinates with at least three used symbols to be distinguished from the total rank.
+
+We study three quantities for finite simple coordinate families: the minimum cost of a private certificate, the sum of the corresponding dyadic weights, and the number of rows. Their proofs share a complete-fiber decomposition but their conclusions are logically distinct. The private-certificate proof selects one compatible actual target. The mass proof requires an inequality at every target in each full fiber. The cardinality proof instead counts the full fibers and terminates with the classical factorial uniform-family estimate.
+
+All results below concern actual finite sets of rows. An arbitrary correlation between coordinates is permitted, and there is no vector-space assumption. The principal parameter counts coordinates with at least \emph{three} actually occurring points; it does not count all nonconstant coordinates. In particular, a varying two-point coordinate is binary.
+
+The mathematical derivations are self-contained. Section~\ref{sec:formal} identifies the exact declarations implementing them in Lean~4 and records the scope of the supplied verification evidence. The Lean system and the mathlib library provide the formal foundations \cite{lean,mathlib}. Formal checking and the mathematical hypotheses remain separate from questions of novelty and from any unrestricted conjecture.
+
+\subsection*{Related work}
+The coordinate representation is the word formulation of
+Alon, Shpilka and Umans~\cite{asu}. For three petals,
+Naslund and Sawin~\cite[Thm.~2]{naslund-sawin} prove
+$|C|\leq[3(D-1)^{2/3}/2^{2/3}]^n$ for a common alphabet of size $D\geq3$.
+Our cardinality bound instead uses the actual number $k$ of nonbinary
+coordinates and is independent of the used alphabet sizes. It interpolates
+between the trivial binary count $2^n$ at $k=0$ and the classical
+Erd\H{o}s--Rado factorial bound at $k=n$. It gives no alphabet-independent
+fixed base for arbitrary coordinate families. The private-price and
+Kraft-type mass statements remain separate from this counting argument.
+
+\section{Families, coordinates, and the main results}\label{sec:definitions}
+
+Let $P$ be a point set. Every family considered is a finite set of finite subsets of $P$, so that rows have no repetitions. A family $\F$ is \emph{$h$-uniform} if $|A|=h$ for every $A\in\F$.
+
+\begin{definition}
+A finite subfamily $\mathcal S$ is a sunflower if there is a set $K$ such that $A\cap B=K$ whenever $A,B\in\mathcal S$ are distinct. The core $K$ may be empty. A family is $r$-sunflower-free if it contains no sunflower of $r$ distinct rows.
+\end{definition}
+
+Forbidding exactly $r$ rows is equivalent to forbidding at least $r$: every subfamily of a sunflower is a sunflower, and any family with at least $r$ members has an $r$-member subfamily. This observation explains the hereditary definition used in the formalization.
+
+\begin{definition}
+Fix a coordinate map $c:P\to J$ and a finite set $I\subseteq J$. A \emph{genuine coordinate family} on $I$ is a finite simple family $\C$ such that for every $A\in\C$, the restriction $c|_A$ is injective and $c(A)=I$. Thus $A$ contains exactly one point at each coordinate in $I$, and $|A|=n:=|I|$.
+
+For $i\in I$, let
+\[
+ U_i(\C)=\{x\in\bigcup_{A\in\C}A:c(x)=i\},\qquad
+ \nb(\C)=|\{i\in I:|U_i(\C)|\ge3\}|.
+\]
+We abbreviate $\nb(\C)$ to $k$ when the family is fixed.
+\end{definition}
+
+Although $P$ need not be finite, each used alphabet $U_i(\C)$ is finite. A nonempty genuine family uses at least one point at every coordinate. A one-point coordinate is common to all rows. A two-point coordinate partitions the family into two nonempty full fibers.
+
+\begin{definition}
+For an actual row $A\in\F$, a \emph{private certificate} is a finite point set $T$ satisfying
+\begin{equation}\label{eq:certificate}
+ T\cap A=\varnothing,\qquad T\cap B\ne\varnothing
+       \quad\text{for every }B\in\F\setminus\{A\}.
+\end{equation}
+Its price $p_\F(A)$ is the minimum possible $|T|$. For a uniform family define the rational mass
+\begin{equation}\label{eq:mass}
+ \mass{\F}=\sum_{A\in\F}2^{-p_\F(A)}\in\mathbb Q.
+\end{equation}
+\end{definition}
+
+This minimum exists for every actual row of a finite uniform simple family. Indeed, $T=(\bigcup\F)\setminus A$ avoids $A$. A distinct row $B$ of the same size cannot satisfy $B\subseteq A$, so it meets $T$. The attainable cardinalities form a nonempty subset of $\mathbb N$ and hence have a minimum. Unused points can be removed from a certificate without changing any hitting condition. A singleton family has price zero and mass one, including the rank-zero singleton $\{\varnothing\}$.
+
+The word ``Kraft'' refers here only to the dyadic form of~\eqref{eq:mass}. No prefix code is assumed, no normalization is imposed, and the mass need not be at most one. A private price is an outside-target integral hitting cost; it is neither an ordinary cover number nor a fractional cover number.
+
+For integers $r\ge3$ and $t\in\mathbb N$ put
+\begin{equation}\label{eq:Q}
+ Q_r(t)=\sum_{j=1}^{t}\bigl((r-1)j-1\bigr)
+       =\frac{(r-1)t(t+1)}2-t.
+\end{equation}
+In particular $Q_r(0)=0$, $Q_r(t+1)-Q_r(t)=(r-1)(t+1)-1\ge1$, and $Q_3(t)=t^2$. The quotient in~\eqref{eq:Q} is integral because $t(t+1)$ is even.
+
+\begin{theorem}[Private certificate and rational mass]\label{thm:main}
+Let $r\ge3$, and let $\C$ be a nonempty genuine coordinate family on $n$ coordinates that is $r$-sunflower-free. With $k=\nb(\C)$,
+\begin{equation}\label{eq:private-main}
+ \exists A\in\C:\quad p_\C(A)\le n-k+Q_r(k),
+\end{equation}
+and
+\begin{equation}\label{eq:mass-main}
+ \mass{\C}\ge2^{-Q_r(k)}.
+\end{equation}
+For $r=3$, the respective bounds are $n+k^2-k$ and $2^{-k^2}$.
+\end{theorem}
+
+\begin{theorem}[Cardinality bound]\label{thm:card}
+Let $r\ge3$, and let $\C$ be a genuine $r$-sunflower-free coordinate family on $n$ coordinates, possibly empty. With $k=\nb(\C)$,
+\begin{equation}\label{eq:card-main}
+ |\C|\le B_r(n,k):=2^{n-k}(r-1)^k k!.
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:card-exp}
+ |\C|\le2^{n+(r-2)k^2}.
+\end{equation}
+If $b\in\mathbb N$ and $k^2\le bn$, then
+\begin{equation}\label{eq:card-few}
+ |\C|\le2^{((r-2)b+1)n}.
+\end{equation}
+For $r=3$, the exponent in~\eqref{eq:card-few} is $(b+1)n$.
+\end{theorem}
+
+Theorem~\ref{thm:card} is proved by counting, independently of the private-price and mass conclusions. In particular, a lower bound on~\eqref{eq:mass} is not used as an upper bound on the number of rows.
+
+\section{Ordinary covers and a quadratic private certificate}\label{sec:quadratic}
+
+An \emph{ordinary cover} of $\F$ is a point set meeting every row, with no target excluded.
+
+\begin{lemma}[Small ordinary cover]\label{lem:cover}
+If $h>0$ and $\F$ is an $h$-uniform $r$-sunflower-free family, then it has an ordinary cover $Y$ with $|Y|\le(r-1)h$.
+\end{lemma}
+\begin{proof}
+Choose a pairwise disjoint subfamily $\mathcal M$ of maximum cardinality. Its size is at most $r-1$, since $r$ disjoint rows would be an empty-core sunflower. Let $Y=\bigcup\mathcal M$. If some row $A$ avoided $Y$, then $A$ could be added to $\mathcal M$. It is not already a member: a positive-size row cannot be disjoint from itself. This contradicts maximality. Therefore $Y$ covers $\F$, and $|Y|\le\sum_{A\in\mathcal M}|A|\le(r-1)h$.
+\end{proof}
+
+\begin{lemma}[Exclusive witnesses]\label{lem:exclusive}
+If a finite set $Y$ covers $\F$, there is a subcover $X\subseteq Y$ such that every $x\in X$ has an actual witness $W_x\in\F$ with $W_x\cap X=\{x\}$.
+\end{lemma}
+\begin{proof}
+Choose a subcover of minimum cardinality among the subsets of $Y$. For $x\in X$, the set $X\setminus\{x\}$ fails to cover some row $W_x$. Since $X$ does cover that row, its intersection with $X$ is exactly $\{x\}$.
+\end{proof}
+
+For a family $\E$ all of whose rows contain $x$, write
+\[
+ \E\mathbin{\downarrow}x=\{A\setminus\{x\}:A\in\E\}.
+\]
+Deletion is injective on $\E$, because reinserting $x$ recovers each row. It preserves cardinality and reduces a positive uniform rank by one. It also preserves $r$-sunflower-freeness: a sunflower of stripped rows with core $K$ would lift to one of the same size with core $K\cup\{x\}$.
+
+\begin{lemma}[Compatible certificate lifting]\label{lem:lift}
+Let $\E\subseteq\F$ be a subfamily with a common point $x$. Suppose that $T$ avoids every row of $\E$ and meets every row of $\F\setminus\E$. If $A\in\E$ and $R$ is a private certificate for $A\setminus\{x\}$ in $\E\mathbin{\downarrow}x$, then
+\[
+ T\cup(R\setminus\{x\})
+\]
+is a private certificate for $A$ in $\F$.
+\end{lemma}
+\begin{proof}
+The outer set $T$ avoids $A$. The inner set $R\setminus\{x\}$ also avoids $A$: any point of its intersection with $A$ would belong to $A\setminus\{x\}$ and to $R$. A rival outside $\E$ meets $T$. A rival $B\in\E$ has a stripped row different from $A\setminus\{x\}$ by injectivity, and hence meets $R$ after stripping. The resulting intersection point is different from $x$, so $B$ meets $R\setminus\{x\}$. Both kinds of rivals are therefore hit.
+\end{proof}
+
+Deleting $x$ from the inner certificate is essential: the definition of a stripped certificate alone allows it to contain the absent point $x$.
+
+\begin{proposition}[Uniform quadratic private bound]\label{prop:quad}
+If $\F$ is a nonempty finite simple $h$-uniform $r$-sunflower-free family and $r\ge3$, then some actual $A\in\F$ has a private certificate of cardinality at most $Q_r(h)$. In particular,
+\[
+ \min_{A\in\F}p_\F(A)\le Q_r(h),\qquad
+ \mass{\F}\ge2^{-Q_r(h)}.
+\]
+\end{proposition}
+\begin{proof}
+Induct on $h$. At rank zero the only possible row is $\varnothing$; nonemptiness makes the family a singleton and the empty certificate suffices.
+
+Suppose $h>0$. By Lemmas~\ref{lem:cover} and~\ref{lem:exclusive}, choose a cover $X$ of size at most $(r-1)h$ with an exclusive witness at every point. The cover is nonempty because the family is nonempty. Choose $x\in X$ and keep the entire residual family
+\[
+ \E=\{B\in\F:B\cap(X\setminus\{x\})=\varnothing\}.
+\]
+The witness for $x$ belongs to $\E$, so $\E$ is nonempty. Every row of $\E$ contains $x$: it meets $X$ and avoids every other point of $X$. The stripped family $\D=\E\mathbin{\downarrow}x$ is nonempty, $(h-1)$-uniform and $r$-sunflower-free. Induction supplies an actual stripped target and a certificate $R$ of cost at most $Q_r(h-1)$. Let $A\in\E$ be its unique original row.
+
+Apply Lemma~\ref{lem:lift} with the outer cut $T=X\setminus\{x\}$. This cut avoids all rows of $\E$, while every row outside $\E$ meets it by the definition of $\E$. The lifted certificate keeps the same actual target $A$ and has cost at most
+\[
+ |X|-1+|R|\le(r-1)h-1+Q_r(h-1)=Q_r(h).
+\]
+This completes the induction. Minimality of $p_\F(A)$ gives the price claim. All terms of the mass are positive, so the single selected term gives
+\[
+ \mass{\F}\ge2^{-p_\F(A)}\ge2^{-Q_r(h)}.
+\]
+\end{proof}
+
+\section{Complete fibers and the mass induction}\label{sec:fibers}
+
+If $\C$ is genuine on $I$ and all rows of $\E\subseteq\C$ contain $x$ at coordinate $i=c(x)$, then $\E\mathbin{\downarrow}x$ is genuine on $I\setminus\{i\}$. Restricting rows and stripping a point cannot introduce a newly used point at any remaining coordinate. Thus
+\begin{equation}\label{eq:kmon}
+ \nb(\E\mathbin{\downarrow}x)\le\nb(\C).
+\end{equation}
+The coordinate tags and the injectivity in the definition of genuineness are what permit deletion of the \emph{whole coordinate} in this assertion.
+
+\begin{lemma}[Every-target price and mass lifting]\label{lem:masslift}
+Under the assumptions of Lemma~\ref{lem:lift}, suppose the stripped family $\D=\E\mathbin{\downarrow}x$ is uniform. For every $A\in\E$,
+\begin{equation}\label{eq:targetlift}
+ p_\F(A)\le |T|+p_\D(A\setminus\{x\}).
+\end{equation}
+Moreover,
+\begin{equation}\label{eq:masslift}
+ \sum_{A\in\E}2^{-p_\F(A)}\ge2^{-|T|}\mass{\D}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix an actual stripped target in $\D$ and choose a minimum certificate for it. Lemma~\ref{lem:lift} gives~\eqref{eq:targetlift}, since deletion cannot increase certificate cardinality. The function $m\mapsto2^{-m}$ decreases on $\mathbb N$, so
+\[
+ 2^{-p_\F(A)}\ge2^{-|T|}2^{-p_\D(A\setminus\{x\})}.
+\]
+Sum over every $A\in\E$. Injectivity of deletion identifies this full sum on the right with $2^{-|T|}\mass{\D}$. No representative selection is used.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We prove both conclusions simultaneously by induction on $|I|$. The equivalent formal proof uses strong induction on the finite coordinate set. Write $n=|I|$ and $k=\nb(\C)$.
+
+If every coordinate is nonbinary, then $k=n$. Proposition~\ref{prop:quad} gives precisely~\eqref{eq:private-main} and~\eqref{eq:mass-main}. This includes $I=\varnothing$.
+
+Otherwise choose $i\in I$ with at most two used points. A point $x$ occurs there because the family is nonempty. First suppose $x$ is common to all rows. Let $\D=\C\mathbin{\downarrow}x$ and $k'=\nb(\D)\le k$. Apply induction on $I\setminus\{i\}$. Lemma~\ref{lem:masslift} applies with $\E=\C$ and $T=\varnothing$. The actual cheap target given by induction lifts at zero cost, and
+\begin{equation}\label{eq:commonprice}
+ p_\C(A)\le(n-1)-k'+Q_r(k').
+\end{equation}
+Because $Q_r(t)-t$ is nondecreasing, the right-hand side is at most $n-1-k+Q_r(k)$, and hence at most the desired bound. The asserted monotonicity follows from
+\[
+ (Q_r(t+1)-(t+1))-(Q_r(t)-t)=(r-1)(t+1)-2\ge0.
+\]
+Also $Q_r$ is nondecreasing, so
+\[
+ \mass{\C}\ge\mass{\D}\ge2^{-Q_r(k')}\ge2^{-Q_r(k)}.
+\]
+
+In the other case, exactly two distinct points $x,y$ occur at $i$. Define the full fibers
+\[
+ \E_x=\{A\in\C:x\in A\},\qquad
+ \E_y=\{A\in\C:y\in A\}.
+\]
+They are nonempty, disjoint, and have union $\C$, since every row has exactly one point at coordinate $i$. Let $\D_x=\E_x\mathbin{\downarrow}x$ and $\D_y=\E_y\mathbin{\downarrow}y$, with nonbinary counts $k_x,k_y\le k$. Each stripped family is genuine on $n-1$ coordinates and inherits sunflower-freeness.
+
+For $\E_x$, use the outer cut $\{y\}$; for $\E_y$, use $\{x\}$. Each cut avoids its entire chosen fiber and hits every row outside it. Choose the actual cheap target in $\D_x$ supplied by induction and lift it. By~\eqref{eq:targetlift},
+\[
+ p_\C(A)\le1+(n-1)-k_x+Q_r(k_x)
+     \le n-k+Q_r(k).
+\]
+The comparison again uses monotonicity of $Q_r(t)-t$. This proves the minimum-target assertion with one compatible actual target.
+
+For the mass assertion one must use both full fibers and the every-target estimate. Equation~\eqref{eq:masslift} and the exact partition give
+\begin{align*}
+ \mass{\C}
+ &=\sum_{A\in\E_x}2^{-p_\C(A)}+\sum_{A\in\E_y}2^{-p_\C(A)}\\
+ &\ge\tfrac12\mass{\D_x}+\tfrac12\mass{\D_y}\\
+ &\ge\tfrac12 2^{-Q_r(k_x)}+\tfrac12 2^{-Q_r(k_y)}
+ \ge2^{-Q_r(k)}.
+\end{align*}
+All powers and sums are rational. Finally~\eqref{eq:Q} with $r=3$ gives the displayed specializations.
+\end{proof}
+
+\section{A separate counting proof}\label{sec:count}
+
+\begin{proposition}[Uniform factorial estimate]\label{prop:factorial}
+For $r\ge3$, every finite simple $h$-uniform $r$-sunflower-free family, including an empty one, satisfies
+\begin{equation}\label{eq:uniform-count}
+ |\F|\le(r-1)^h h!.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Induct on $h$. At rank zero, $\F\subseteq\{\varnothing\}$, so its cardinality is at most one. At positive rank $h$, choose the ordinary cover $X$ of Lemma~\ref{lem:cover}. For every $x\in X$, keep the full link $\E_x=\{A\in\F:x\in A\}$. Deleting $x$ preserves the link cardinality and produces an $(h-1)$-uniform sunflower-free family. Induction therefore yields
+\[
+ |\E_x|\le(r-1)^{h-1}(h-1)!.
+\]
+Every row of $\F$ belongs to at least one link because $X$ covers it. Links may overlap; the finite-union upper bound is sufficient:
+\begin{align*}
+ |\F|&\le\sum_{x\in X}|\E_x|
+ \le |X|(r-1)^{h-1}(h-1)!\\
+ &\le(r-1)h(r-1)^{h-1}(h-1)!
+  =(r-1)^h h!.
+\end{align*}
+Only ordinary covers and complete links enter this argument.
+\end{proof}
+
+\begin{lemma}[Arithmetic of the cardinality bound]\label{lem:B}
+For $r\ge3$ and $0\le k\le k'\le n$,
+\[
+ B_r(n,k)\le B_r(n,k'),\qquad
+ B_r(n+1,k)=2B_r(n,k).
+\]
+The second equality assumes $k\le n$.
+\end{lemma}
+\begin{proof}
+Put $f_r(k)=(r-1)^k k!$. Then
+\[
+ f_r(k+1)=(r-1)(k+1)f_r(k)\ge2f_r(k).
+\]
+When $k+1\le n$, increasing $k$ by one decreases $2^{n-k}$ by a factor two, and increases $f_r(k)$ by at least that factor. This proves monotonicity by successive steps. The rank equality follows directly from $n+1-k=(n-k)+1$.
+\end{proof}
+
+\begin{proof}[Proof of~\eqref{eq:card-main} in Theorem~\ref{thm:card}]
+An empty family has cardinality zero, so assume nonemptiness. Induct on the finite coordinate set $I$. If every coordinate is nonbinary, then $k=n$ and Proposition~\ref{prop:factorial} gives~\eqref{eq:card-main}.
+
+Otherwise choose a coordinate $i$ with at most two used points. It has at least one used point. In a full fiber $\E_x$, deletion produces a family $\D_x$ of rank $n-1$, with the same number of rows and with nonbinary count $k_x\le k$. Furthermore $k\le n-1$: the erased coordinate was not nonbinary in the original family, so all of its $k$ nonbinary coordinates remain among the other $n-1$ physical coordinates. Induction and Lemma~\ref{lem:B} imply
+\[
+ |\E_x|=|\D_x|\le B_r(n-1,k_x)\le B_r(n-1,k).
+\]
+If there is only one used point, its full fiber is the entire family, and this inequality is at most $B_r(n,k)$. If there are two used points, the two full fibers form a disjoint partition of every original row. Applying the preceding estimate to both gives
+\[
+ |\C|=|\E_x|+|\E_y|\le2B_r(n-1,k)=B_r(n,k).
+\]
+This proves the cardinality bound. Neither private prices nor mass estimates were used.
+\end{proof}
+
+\begin{proof}[Proof of the exponential consequences]
+For every $k\in\mathbb N$,
+\[
+ k!\le k^k\le(2^k)^k=2^{k^2},
+\]
+with the usual $0!=1$ and $0^0=1$ convention. Also $r-1\le2^{r-2}$ for $r\ge3$. Thus, using $k\le n$,
+\[
+ B_r(n,k)\le2^{n-k+(r-2)k+k^2}.
+\]
+The exponent here equals $n+(r-3)k+k^2$ and is at most $n+(r-2)k^2$, since $k\le k^2$ and $r-3\ge0$. This proves~\eqref{eq:card-exp}. If $k^2\le bn$, then
+\[
+ n+(r-2)k^2\le n+(r-2)bn=((r-2)b+1)n,
+\]
+which proves~\eqref{eq:card-few}, including $n=0$. Substituting $r=3$ gives the last assertion.
+\end{proof}
+
+\section{Consequences, boundary cases, and limitations}\label{sec:limits}
+
+For $k=0$, Theorem~\ref{thm:main} gives an actual target of price at most $n$ and mass at least one; Theorem~\ref{thm:card} gives $|\C|\le2^n$. Common coordinates cost zero in the certificate induction even though the uniform displayed envelope permits one unit per coordinate. For rank zero, a nonempty genuine family is $\{\varnothing\}$, and all three statements agree with price zero, mass one, and cardinality one. The cardinality theorem also covers the empty family; the other two assertions explicitly require nonemptiness.
+
+For fixed $r$ and fixed $b$, the condition $k^2\le bn$ gives a fixed-base exponential bound in the rank. For three petals the same condition gives
+\[
+ \min_{A\in\C}p_\C(A)\le (b+1)n,\quad
+ \mass{\C}\ge2^{-bn},\quad
+ |\C|\le2^{(b+1)n}.
+\]
+The first bound drops the nonpositive term $-k$. The three conclusions still come from their respective proofs. Allowing $b$ to grow with $n$ does not give a uniform fixed-base bound for a class of families.
+
+The sharper factorial expression has a wider asymptotic interpretation. For fixed $r$, the elementary estimate $k!\le\max(1,k)^k$ gives
+\[
+ \log_2 B_r(n,k)\le n-k+k\log_2(r-1)
+       +k\log_2\max(1,k).
+\]
+Consequently a class with $k\log(k+1)=O(n)$ has an exponential-in-rank cardinality bound. This is an ordinary consequence of the factorial bound; the explicit Lean endpoint uses $k^2\le bn$. No rank-linear private-price assertion is inferred throughout that wider regime.
+
+When $k$ can be as large as $n$, the private bound is quadratic, and the factorial cardinality estimate does not supply a fixed-base exponential bound in $n$. These arguments therefore do not resolve the unrestricted Erd\H{o}s sunflower conjecture. They do not prove a prescribed-target bound, since the cheap target in Proposition~\ref{prop:quad} is selected during induction. The mass is not a probability, and a minimum private price or a lower mass bound alone is not an upper cardinality theorem. No claim of novelty or sharpness is made.
+
+\section{Formalization and reproducibility}\label{sec:formal}
+
+The principal entry modules for this article are \nolinkurl{NonlinearPrivate.lean} and \nolinkurl{NonlinearCardinality.lean}.
+
+The accompanying formalization uses Lean~4.36.0~\cite{lean} and mathlib4 revision \nolinkurl{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}. The community reference~\cite{mathlib} describes the earlier Lean~3 library. The source archive accompanying this review version, \nolinkurl{lean-source-20261130.zip}, has SHA-256 \nolinkurl{b2274e60f111aba80c001d75ed9a3fab8782713b48c142bb25da2c8b9f9cdf7f} and includes pinned build files and public Lean/Lake reproduction instructions. The transitive axiom audit permits no dependencies outside \texttt{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}, and excludes \texttt{sorryAx}. Source version DOI: \nolinkurl{10.5281/zenodo.24683850}.
+
+The model uses finite sets of rows and exact rational Kraft-type mass.
+The prefixes \lean{NonlinearPrivate.} and \lean{SunflowerCardinality.} apply
+to the corresponding table groups. Formal names retain \texttt{fibre}
+where the prose uses \emph{fiber}.
+
+\small
+\begin{longtable}{@{}p{0.29\textwidth}p{0.64\textwidth}@{}}
+\caption{Exact theorem-to-Lean map.}\label{tab:map}\\
+\toprule
+Mathematical statement & Declaration(s) and source file\\
+\midrule
+\endfirsthead
+\toprule Mathematical statement & Declaration(s) and source file\\\midrule
+\endhead
+\bottomrule\endfoot
+Definitions and exact-$r$ convention & \lean{Sunflower}, \lean{SunflowerFree}, \lean{sunflowerFree_iff_exact}, \lean{Uniform}, \lean{Certificate}; \lean{NonlinearPrivate.lean}.\\
+Attainment and minimum price & \lean{exists_certificate}, \lean{price_spec}, \lean{price_le}; \lean{NonlinearPrivate.lean}.\\
+Equation~\eqref{eq:Q} and monotonicity & \lean{Q_closed}, \lean{Q_formula}, \lean{Q_three}, \lean{Q_mono}, \lean{Q_excess_mono}; \lean{NonlinearPrivate.lean}.\\
+Lemmas~\ref{lem:cover}--\ref{lem:exclusive} & \lean{exists_small_cover}, \lean{minimal_cover}; \lean{NonlinearPrivate.lean}.\\
+Deletion and Lemma~\ref{lem:lift} & \lean{erase_injective}, \lean{strip_uniform}, \lean{strip_free}, \lean{lift_strip_certificate}, \lean{lift_fibre_certificate}; \lean{NonlinearPrivate.lean}.\\
+Proposition~\ref{prop:quad} & \lean{quadratic_certificate}, \lean{quadratic_price}, \lean{kraft_quadratic}; \lean{NonlinearPrivate.lean}.\\
+Coordinate inheritance~\eqref{eq:kmon} & \lean{Genuine}, \lean{genuine_uniform}, \lean{genuine_strip}, \lean{used_mono}, \lean{used_strip_subset}, \lean{k_strip_le}; \lean{NonlinearPrivate.lean}.\\
+Lemma~\ref{lem:masslift} & \lean{fibre_price_le}, \lean{fibre_mass_le}; \lean{NonlinearPrivate.lean}.\\
+Theorem~\ref{thm:main} & \lean{code_bounds}, \lean{minprivate_bound}, \lean{kraft_bound}, \lean{minprivate_three}, \lean{kraft_three}; \lean{NonlinearPrivate.lean}.\\
+Singleton boundary & \lean{price_singleton}, \lean{kraft_singleton}; \lean{NonlinearPrivate.lean}.\\
+Proposition~\ref{prop:factorial} & \lean{strip_card_eq}, \lean{uniform_card_le_factorial}; \lean{UniformCardinality.lean}.\\
+Lemma~\ref{lem:B} & \lean{factor_succ}, \lean{two_mul_factor_le_succ}, \lean{factor_mono}, \lean{bound_step}, \lean{bound_mono}, \lean{bound_succ}; \lean{CardinalityArithmetic.lean}.\\
+Theorem~\ref{thm:card}, factorial bound & \lean{strip_card}, \lean{code_card_bound_nonempty}, \lean{code_card_bound}, \lean{code_card_le_factorial}; \lean{NonlinearCardinality.lean}.\\
+Scalar exponential estimates & \lean{factorial_le_two_pow_sq}, \lean{sub_one_le_two_pow_sub_two}, \lean{self_le_sq}, \lean{bound_le_exp}, \lean{bound_le_exp_of_sq_le}, \lean{bound_three_le_exp_of_sq_le};\newline \lean{CardinalityArithmetic.lean}.\\
+Theorem~\ref{thm:card}, family exponents & \lean{code_card_le_exp}, \lean{code_card_le_exp_of_sq_le}, \lean{code_card_three_le_exp_of_sq_le}; \lean{NonlinearCardinality.lean}.\\
+\end{longtable}
+\normalsize
+
+The wider $k\log(k+1)=O(n)$ discussion in Section~\ref{sec:limits} is a paper
+consequence, not a separate Lean endpoint; the explicit square-condition
+corollaries are formalized as listed.
+
+
+\section*{Competing interests}
+
+The author is Chief Scientist and Head of AMQIC, which develops DOCTENSA.
+
+\section*{Statement on the use of artificial intelligence}
+
+The proofs and text were prepared with the assistance of DOCTENSA, a scientific and technical instrument for the management of artificial intelligence developed by AMQIC. DOCTENSA was used to assist in drafting Lean~4 proofs and editing the manuscript. The formalized mathematical statements and their proofs in the accompanying Lean development were verified by the Lean~4 kernel (Lean~4.36.0; mathlib revision \nolinkurl{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}; no \texttt{sorry}; transitive axiom dependencies limited to \texttt{propext}, \nolinkurl{Classical.choice}, and \nolinkurl{Quot.sound}). The author reviewed all content and takes full responsibility for it. No artificial intelligence system is listed as an author. Details of DOCTENSA are proprietary and are not disclosed.
+
+\section*{Computational tools}
+
+An earlier author report describes Q-Calculator's then-Python control layer
+and its integration with QRACE \cite[Sec.~5.1 and App.~A.3]{qcalc-report}.
+In the current implementation, the command-line frontend and native
+computational core are implemented in Rust; Python is retained for symbolic
+and numerical compatibility. The Rust core integrates the QRACE SDK and its
+exact quantum-computation emulator, referred to here as vM16 (M16/Q16).
+It supports ETag-bound batches and quantum-circuit emulation on a classical CPU.
+The tool can support exploratory finite-instance checks. Q-Calculator outputs
+are not premises of the proofs in this article; the formalized results rest
+on Lean kernel-checked proof terms.
+
+Six finite private-profile examples were evaluated with the Rust finite-family backend: decorated binary cubes and synthetic pair-preserving gadgets at parameters $d=3,4,5$. These examples examined private prices and methodological obstructions. The gadgets were not asserted to be sunflower-free. These computations were exploratory and are not premises of the proofs. They do not constitute an exhaustive verification of the cardinality bound proved here.
+
+\begin{thebibliography}{9}
+\bibitem{erdos-rado}
+P. Erd\H{o}s and R. Rado,
+\emph{Intersection theorems for systems of sets},
+J. London Math. Soc. \textbf{s1-35} (1960), no.~1, 85--90.
+\href{https://doi.org/10.1112/jlms/s1-35.1.85}{doi:10.1112/jlms/s1-35.1.85}.
+
+\bibitem{lean}
+L. de Moura and S. Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in Automated Deduction---CADE 28, Lecture Notes in Computer Science
+\textbf{12699}, Springer, 2021, 625--635.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in Proceedings of the 9th ACM SIGPLAN International Conference on Certified
+Programs and Proofs (CPP~'20), ACM, 2020, 367--381.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
+
+\bibitem{asu}
+N. Alon, A. Shpilka, and C. Umans,
+\emph{On sunflowers and matrix multiplication},
+Comput. Complexity \textbf{22} (2013), no.~2, 219--243.
+\href{https://doi.org/10.1007/s00037-013-0060-1}{doi:10.1007/s00037-013-0060-1}.
+Preprint: ECCC TR11-067, \url{https://eccc.weizmann.ac.il/report/2011/067/}.
+
+\bibitem{naslund-sawin}
+E. Naslund and W. Sawin,
+\emph{Upper bounds for sunflower-free sets},
+Forum Math. Sigma \textbf{5} (2017), e15.
+\href{https://doi.org/10.1017/fms.2017.12}{doi:10.1017/fms.2017.12}.
+
+\bibitem{qcalc-report}
+A.S. Musienko,
+\emph{The foundations of programming: the approach of the developer behind
+Quantonia and QRACE}, Scientific, Technical and Organizational Account,
+Bishkek, Kyrgyz Republic, November~16, 2026, AMQIC-hosted author report.
+\url{https://amqic.ai/assets/public/signed-abstracts/08199571fd3d3638c9d5b36b704dffd0212f34e19efb5bc4f3c64d1f2006f619/en/e3c999c3-6f0d-4ad7-906e-241fb6b10573/AMQIC-Quantonia-QRACE-EN.pdf}, accessed November~30, 2026.
+\end{thebibliography}
+\end{document}

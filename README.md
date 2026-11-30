@@ -1,0 +1,32 @@
+# Partial sunflower theorems
+
+Three English articles and a companion Lean formalization by **A.S. Musienko**, Independent researcher, Bishkek city, Kyrgyz Republic. [ORCID 0009-0000-3652-5093](https://orcid.org/0009-0000-3652-5093) · [science@amqic.ai](mailto:science@amqic.ai).
+
+## Articles and formalization
+
+| Work | Article and source | Reserved version DOI |
+| --- | --- | --- |
+| Sunflower bounds for full linear coset codes over finite fields | [PDF](papers/linear-coset-sunflower.pdf) · [TeX](papers/linear-coset-sunflower.tex) | [10.5281/zenodo.24683574](https://doi.org/10.5281/zenodo.24683574) |
+| Private certificates, rational Kraft bounds, and full-fiber counts for sunflower-free codes | [PDF](papers/nonlinear-sunflower.pdf) · [TeX](papers/nonlinear-sunflower.tex) | [10.5281/zenodo.24683690](https://doi.org/10.5281/zenodo.24683690) |
+| Weighted Quadratic Intersection Bounds and Fractional Covers for Sunflower-Free Set Systems | [PDF](papers/weighted-intersections.pdf) · [TeX](papers/weighted-intersections.tex) | [10.5281/zenodo.24683785](https://doi.org/10.5281/zenodo.24683785) |
+| Partial sunflower theorems: Lean sources and verification evidence | [Lean project and reproduction](lean/README.md) | [10.5281/zenodo.24683850](https://doi.org/10.5281/zenodo.24683850) |
+
+All four DOIs are reserved for unpublished records and may not resolve yet. No GitHub release or Zenodo publication has been completed.
+
+## Scope
+
+The linear article bounds full finite-field linear coset images and credits the earlier Plasma AI claim L268 for the known bound. The nonlinear article separates integral private certificates and rational Kraft bounds from an independent full-fiber cardinality proof; a fixed-base exponential class bound requires the stated restrictions on nonbinary coordinates. The weighted article proves quadratic intersection bounds and ordinary fractional-cover consequences.
+
+These are partial results; they do not solve the unrestricted Erdős sunflower conjecture. Integral private certificates, ordinary fractional covers and full-code cardinalities are different quantities. The [proof map](lean/PROOF_MAP.md) gives theorem names, assumptions and coverage; the [glossary](lean/GLOSSARY.md) fixes notation.
+
+## Reproduction and release status
+
+The [Lean README](lean/README.md) contains the pinned public-tool reproduction commands and provenance. Lean is pinned to `leanprover/lean4:v4.36.0` and mathlib to `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. Only public Lean/mathlib tools and, for regression checks, standard-library Python are needed.
+
+The retained [audit output](lean/checks/axiom-audit.stdout.txt) is historical evidence for the original checked source snapshot: 239 project declarations, including 70 required names. The original check also recorded rejection of all 15 negative controls. These results do not establish a fresh pass for this compact repository configuration. Remote CI has not run.
+
+The signed PDFs and their TeX sources retain their existing references to the frozen source archive. That exact archive (`lean-source-20261130.zip`, SHA-256 `b2274e60f111aba80c001d75ed9a3fab8782713b48c142bb25da2c8b9f9cdf7f`) is preserved separately for a future GitHub Release/Zenodo asset; it is not stored in this Git tree and has not been uploaded. The frozen source ZIP is a separate release asset. The root [SHA256SUMS](SHA256SUMS) records the other repository files using repository-relative paths; it excludes itself and its own detached signature. Cryptographic signature validation was not repeated during repository preparation.
+
+## Licenses and citation
+
+The Lean sources and supporting scripts use **Apache License 2.0**, supplied in [LICENSE](LICENSE). The articles and TeX sources use **CC BY 4.0**, as stated in [papers/LICENSE.md](papers/LICENSE.md). Imported foundations retain their upstream licenses. [CITATION.cff](CITATION.cff) describes the companion formalization; cite the relevant article DOI when using an article. Report vulnerabilities through [SECURITY.md](SECURITY.md).

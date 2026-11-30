@@ -1,0 +1,42 @@
+name: Lean verification
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: lean
+    env:
+      LEAN_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the Lean version manager
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://elan.lean-lang.org/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Retrieve pinned mathlib cache
+        run: lake exe cache get
+      - name: Strict build, transitive axiom audit and negative controls
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          import sys
+          command = [sys.executable, "scripts/check.py"]
+          plan = ".lake/ci-check.json"
+          prepared = subprocess.run(command + ["prepare", "--plan", plan], check=True, capture_output=True, text=True)
+          source_hash = json.loads(prepared.stdout)["source_hash"]
+          subprocess.run(command + ["run", "--plan", plan, "--expected-source-hash", source_hash], check=True)
+          PY

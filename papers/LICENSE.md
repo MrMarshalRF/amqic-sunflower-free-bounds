@@ -1,0 +1,1 @@
+Copyright 2026 A.S. Musienko. The three articles and their TeX sources are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/legalcode.en . Attribute the author, article title and version DOI, link the license, and indicate changes.
