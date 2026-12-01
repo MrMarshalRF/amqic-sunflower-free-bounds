@@ -4,14 +4,12 @@ Three English articles and a companion Lean formalization by **A.S. Musienko**, 
 
 ## Articles and formalization
 
-| Work | Article and source | Reserved version DOI |
+| Work | Article and source | DOI |
 | --- | --- | --- |
 | Sunflower bounds for full linear coset codes over finite fields | [PDF](papers/linear-coset-sunflower.pdf) · [TeX](papers/linear-coset-sunflower.tex) | [10.5281/zenodo.24683574](https://doi.org/10.5281/zenodo.24683574) |
 | Private certificates, rational Kraft bounds, and full-fiber counts for sunflower-free codes | [PDF](papers/nonlinear-sunflower.pdf) · [TeX](papers/nonlinear-sunflower.tex) | [10.5281/zenodo.24683690](https://doi.org/10.5281/zenodo.24683690) |
 | Weighted Quadratic Intersection Bounds and Fractional Covers for Sunflower-Free Set Systems | [PDF](papers/weighted-intersections.pdf) · [TeX](papers/weighted-intersections.tex) | [10.5281/zenodo.24683785](https://doi.org/10.5281/zenodo.24683785) |
 | Partial sunflower theorems: Lean sources and verification evidence | [Lean project and reproduction](lean/README.md) | [10.5281/zenodo.24683850](https://doi.org/10.5281/zenodo.24683850) |
-
-All four DOIs are reserved for unpublished records and may not resolve yet. No GitHub release or Zenodo publication has been completed.
 
 ## Scope
 
@@ -25,7 +23,7 @@ The [Lean README](lean/README.md) contains the pinned public-tool reproduction c
 
 The retained [audit output](lean/checks/axiom-audit.stdout.txt) is historical evidence for the original checked source snapshot: 239 project declarations, including 70 required names. The original check also recorded rejection of all 15 negative controls. A separate [GitHub CI run](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/actions/runs/46469061745) passed for commit `1c4c9a98d2692e7ff1544291e2debfa4aedba33a` on 30 November 2026: strict build, transitive axiom audit and all 15 negative controls. The Lean sources and build/check configuration in this documentation revision are unchanged from that tested commit.
 
-The signed PDFs and their TeX sources retain their existing references to the frozen source archive. That exact archive (`lean-source-20261130.zip`, SHA-256 `b2274e60f111aba80c001d75ed9a3fab8782713b48c142bb25da2c8b9f9cdf7f`) is preserved separately for a future GitHub Release/Zenodo asset; it is not stored in this Git tree and has not been uploaded. The frozen source ZIP is a separate release asset. The root [SHA256SUMS](SHA256SUMS) records the other repository files using repository-relative paths; it excludes itself and its own detached signature. Cryptographic signature validation was not repeated during repository preparation.
+The signed PDFs and their TeX sources retain their existing references to the frozen source archive. That exact archive (`lean-source-20261130.zip`, SHA-256 `b2274e60f111aba80c001d75ed9a3fab8782713b48c142bb25da2c8b9f9cdf7f`) is available from [Zenodo](https://doi.org/10.5281/zenodo.24683850) and [GitHub Release v0.1.0](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/releases/tag/v0.1.0) as a separate asset, outside the Git tree. The root [SHA256SUMS](SHA256SUMS) records the other repository files using repository-relative paths; it excludes itself and its own detached signature. Cryptographic signature validation was not repeated during repository preparation.
 
 ## Licenses and citation
 
