@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite this companion Lean formalization or the relevant article. The source DOI is reserved; its record is unpublished."
+message: "Please cite this companion Lean formalization or the relevant article."
 type: software
 title: "Partial sunflower theorems: Lean sources and verification evidence"
 authors:
@@ -10,4 +10,4 @@ authors:
     orcid: "https://orcid.org/0009-0000-3652-5093"
 doi: 10.5281/zenodo.24683850
 license: Apache-2.0
-abstract: "Companion Lean formalization of partial sunflower theorems, with pinned dependencies, theorem hypotheses, public reproduction commands and historical audit output. GitHub CI passed on 2026-11-30 for commit 1c4c9a98d2692e7ff1544291e2debfa4aedba33a: strict build, transitive axiom audit and all 15 negative controls (https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/actions/runs/46469061745). The source DOI remains reserved and unpublished."
+abstract: "Companion Lean formalization of partial sunflower theorems, with pinned dependencies, theorem hypotheses, public reproduction commands and historical audit output. GitHub CI passed on 2026-11-30 for commit 1c4c9a98d2692e7ff1544291e2debfa4aedba33a: strict build, transitive axiom audit and all 15 negative controls (https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/actions/runs/46469061745)."
