@@ -1,5 +1,7 @@
 # Partial sunflower theorems
 
+[![CI](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/actions/workflows/ci.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24683850.svg)](https://doi.org/10.5281/zenodo.24683850)
+
 Three English articles and a companion Lean formalization by **A.S. Musienko**, Independent researcher, Bishkek city, Kyrgyz Republic. [ORCID 0009-0000-3652-5093](https://orcid.org/0009-0000-3652-5093) · [science@amqic.ai](mailto:science@amqic.ai).
 
 ## Articles and formalization
