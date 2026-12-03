@@ -8,9 +8,9 @@ Three English articles and a companion Lean formalization by **A.S. Musienko**, 
 
 | Work | Article and source | DOI |
 | --- | --- | --- |
-| Sunflower bounds for full linear coset codes over finite fields | [PDF](papers/linear-coset-sunflower.pdf) · [TeX](papers/linear-coset-sunflower.tex) | [10.5281/zenodo.24683574](https://doi.org/10.5281/zenodo.24683574) |
-| Private certificates, rational Kraft bounds, and full-fiber counts for sunflower-free codes | [PDF](papers/nonlinear-sunflower.pdf) · [TeX](papers/nonlinear-sunflower.tex) | [10.5281/zenodo.24683690](https://doi.org/10.5281/zenodo.24683690) |
-| Weighted Quadratic Intersection Bounds and Fractional Covers for Sunflower-Free Set Systems | [PDF](papers/weighted-intersections.pdf) · [TeX](papers/weighted-intersections.tex) | [10.5281/zenodo.24683785](https://doi.org/10.5281/zenodo.24683785) |
+| Sunflower bounds for full linear coset codes over finite fields<br>QSM Document ID: `522a50b5-4a8e-442b-83af-f44c80dd9432` | [PDF](papers/linear-coset-sunflower.pdf) · [TeX](papers/linear-coset-sunflower.tex) | [10.5281/zenodo.24683574](https://doi.org/10.5281/zenodo.24683574) |
+| Private certificates, rational Kraft bounds, and full-fiber counts for sunflower-free codes<br>QSM Document ID: `81f07e26-2b96-4e99-8b5f-4f3bb1e1738d` | [PDF](papers/nonlinear-sunflower.pdf) · [TeX](papers/nonlinear-sunflower.tex) | [10.5281/zenodo.24683690](https://doi.org/10.5281/zenodo.24683690) |
+| Weighted Quadratic Intersection Bounds and Fractional Covers for Sunflower-Free Set Systems<br>QSM Document ID: `6810393c-d7aa-479b-988e-0e05154d4781` | [PDF](papers/weighted-intersections.pdf) · [TeX](papers/weighted-intersections.tex) | [10.5281/zenodo.24683785](https://doi.org/10.5281/zenodo.24683785) |
 | Partial sunflower theorems: Lean sources and verification evidence | [Lean project and reproduction](lean/README.md) | [10.5281/zenodo.24683850](https://doi.org/10.5281/zenodo.24683850) |
 
 **Frozen source archive cited by the articles:** `lean-source-20261130.zip` (97,273 bytes).
