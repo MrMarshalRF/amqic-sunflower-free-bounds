@@ -13,6 +13,14 @@ Three English articles and a companion Lean formalization by **A.S. Musienko**, 
 | Weighted Quadratic Intersection Bounds and Fractional Covers for Sunflower-Free Set Systems | [PDF](papers/weighted-intersections.pdf) · [TeX](papers/weighted-intersections.tex) | [10.5281/zenodo.24683785](https://doi.org/10.5281/zenodo.24683785) |
 | Partial sunflower theorems: Lean sources and verification evidence | [Lean project and reproduction](lean/README.md) | [10.5281/zenodo.24683850](https://doi.org/10.5281/zenodo.24683850) |
 
+**Frozen source archive cited by the articles:** `lean-source-20261130.zip` (97,273 bytes).
+
+[Download from GitHub Release v0.1.0](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/releases/download/v0.1.0/lean-source-20261130.zip) · [Download from Zenodo](https://zenodo.org/api/records/24683850/files/lean-source-20261130.zip/content)
+
+SHA-256: `b2274e60f111aba80c001d75ed9a3fab8782713b48c142bb25da2c8b9f9cdf7f`
+
+[Proof map: theorem names, assumptions and Lean coverage](lean/PROOF_MAP.md).
+
 ## Scope
 
 The linear article bounds full finite-field linear coset images and credits the earlier Plasma AI claim L268 for the known bound. The nonlinear article separates integral private certificates and rational Kraft bounds from an independent full-fiber cardinality proof; a fixed-base exponential class bound requires the stated restrictions on nonbinary coordinates. The weighted article proves quadratic intersection bounds and ordinary fractional-cover consequences.
@@ -25,7 +33,7 @@ The [Lean README](lean/README.md) contains the pinned public-tool reproduction c
 
 The retained [audit output](lean/checks/axiom-audit.stdout.txt) is historical evidence for the original checked source snapshot: 239 project declarations, including 70 required names. The original check also recorded rejection of all 15 negative controls. A separate [GitHub CI run](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/actions/runs/46469061745) passed for commit `1c4c9a98d2692e7ff1544291e2debfa4aedba33a` on 30 November 2026: strict build, transitive axiom audit and all 15 negative controls. The Lean sources and build/check configuration in this documentation revision are unchanged from that tested commit.
 
-The signed PDFs and their TeX sources retain their existing references to the frozen source archive. That exact archive (`lean-source-20261130.zip`, SHA-256 `b2274e60f111aba80c001d75ed9a3fab8782713b48c142bb25da2c8b9f9cdf7f`) is available from [Zenodo](https://doi.org/10.5281/zenodo.24683850) and [GitHub Release v0.1.0](https://github.com/MrMarshalRF/amqic-sunflower-free-bounds/releases/tag/v0.1.0) as a separate asset, outside the Git tree. The root [SHA256SUMS](SHA256SUMS) records the other repository files using repository-relative paths; it excludes itself and its own detached signature. Cryptographic signature validation was not repeated during repository preparation.
+The article PDFs and their TeX sources retain their references to the frozen source archive linked above. The archive is distributed as a separate release/deposit asset, outside the Git tree. For document-verification instructions, see [AMQIC verification](https://amqic.ai/pages/request-verification). The root [SHA256SUMS](SHA256SUMS) records the other repository files using repository-relative paths; it excludes itself and its own detached signature.
 
 ## Licenses and citation
 
